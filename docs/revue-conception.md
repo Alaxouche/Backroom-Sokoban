@@ -36,7 +36,7 @@ Un mur n'est jamais traversable. Un trou bouché le devient. Une classe fille do
 ### 5. `Niveau` fait trop de choses
 Il gère la musique, l'affichage, la sortie et les 4 déplacements.
 - `DeplacerGauche/Droite/Haut/Bas` -> **une seule méthode `deplacerJoueur(Direction)`** avec une énumération `Direction`. Ça fait 4 fois moins de code à tester.
-- "Pour chaque objet mobile" : une caisse ne bouge pas toute seule, c'est le joueur qui la pousse. Seul le parasite a ses propres déplacements (`deplacerParasites()`).
+- "Pour chaque objet mobile" : une caisse ne bouge pas toute seule, c'est le joueur qui la pousse. Seules les créatures ont leurs propres déplacements (les smilers, qui ont remplacé l'objet parasite : `Niveau::mettreAJour(dt)`).
 - La musique va dans l'`Application` (ou une classe `Audio`), pas dans le niveau.
 
 ### 6. Affichage dans le modèle (questions 31 et 32)
@@ -69,9 +69,9 @@ Si l'idée est celle des méthodes virtuelles, c'est l'inverse : la **mère** d�
 - **Tout est noté "Min".** Il faut séparer l'obligatoire du bonus (question 11). Proposition dans le dossier de conception (Q11).
 - **Génération procédurale = difficile.** Un niveau généré au hasard est souvent impossible à finir. Technique classique : partir d'un niveau résolu et "tirer" les caisses à l'envers. À garder en bonus.
 - **Condition de victoire (question 9).** Le sujet la fixe : le niveau est réussi quand toutes les caisses sont rangées. Notre idée "puis atteindre la sortie" modifiait le principe du jeu, ce qui est interdit : la sortie devient un décor (la porte s'ouvre quand le niveau est réussi).
-- **Thème et principe du jeu.** Trous et parasite ajoutent des règles. Ils sont gardés en bonus et à faire valider par la MOA.
+- **Thème et principe du jeu.** Trous, lampe torche et smilers (qui remplacent l'objet parasite) ajoutent des règles. Ils sont gardés en bonus et à faire valider par la MOA. Le déplacement fluide en temps réel ne change pas les règles : elles restent case par case.
 - **Suggestions du sujet à reprendre :** code de fin de niveau (reprendre au dernier niveau réussi), temps écoulé, éditeur de niveaux.
-- **À clarifier :** que fait `bougerSortie()` (la sortie se déplace-t-elle ?) ; "objet parasite / mort" (le toucher tue ?) ; "sauve midgame" (sauvegarde en cours de partie ?).
+- **À clarifier :** que fait `bougerSortie()` (la sortie se déplace-t-elle ?) ; "objet parasite / mort" (réglé : remplacé par les smilers, leur contact fait perdre la partie) ; "sauve midgame" (sauvegarde en cours de partie ?).
 - Bonne idée à garder : l'annulation payante ("monnaie"). Les bouteilles ramassées dans le niveau peuvent servir de monnaie (sprite `eau_amande`).
 
 ## Diagrammes à ajouter (question 21)

@@ -20,7 +20,8 @@ Modélisation en UML, développement en C++ avec Qt (imposés par le sujet).
 | `docs/manuel-utilisateur.md` | Livrable : brouillon, captures à ajouter |
 | `docs/rapport-projet.md` | Livrable : brouillon (plan du sujet, Gantt, outils) |
 | `docs/diagrammes/` | Diagrammes UML et Gantt en SVG, à insérer dans les documents |
-| `conception-app/` | Atelier de conception : dossier, diagrammes éditables, sprites, maquette, présentation |
+| `docs/maquettes/` | Maquettes numériques des 11 écrans en PNG (960 x 540) |
+| `conception-app/` | Atelier de conception : dossier, diagrammes éditables, maquettes d'écrans, sprites, maquette jouable, présentation |
 | `assets/sprites/` | Sprites pixel art 16x16 (`sprites.js` = source, `png/` = images pour Qt) |
 | `tools/export_sprites.py` | Régénère les PNG à partir de `sprites.js` |
 
@@ -41,8 +42,9 @@ Ouvrir `conception-app/index.html` dans Chrome, Edge ou Firefox (double-clic, pa
 
 - **Dossier (50 questions)** : réponses, statut de chaque question (décidé / proposé / à compléter), avancement par partie, export Markdown.
 - **Diagrammes UML** : code Mermaid à gauche, aperçu à droite, export SVG/PNG.
+- **Écrans** : maquettes numériques des 11 écrans (version numérisée des maquettes papier), avec les noms des contrôles Qt et la liste des gestionnaires d'événements.
 - **Sprites** : galerie et téléchargement PNG à la taille voulue.
-- **Maquette** : maquette interactive des règles et de l'ambiance (question 45). Ce n'est pas le code du jeu.
+- **Maquette** : maquette jouable en temps réel (déplacement fluide, lampe torche à la souris, smilers). Ce n'est pas le code du jeu.
 - **Présenter** (touche `P`) : diaporama pour les réunions avec la MOA. Les slides lisent les diagrammes et le dossier à jour.
   - flèches gauche / droite (ou `Espace`, `Page préc.` / `Page suiv.`) : changer de slide
   - `F` : plein écran

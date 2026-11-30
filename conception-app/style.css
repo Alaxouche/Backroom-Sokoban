@@ -400,3 +400,140 @@ pre#maquette-texte, pre[data-niveau-texte] {
 .photos img { height: 470px; width: auto; border: 6px solid #f6efcf; box-shadow: 4px 4px 0 #3b322080; }
 .photos img:first-child { transform: rotate(-2deg); }
 .photos img:last-child { transform: rotate(1.5deg); }
+
+/* maquettes d'écrans (960 x 540, mises à l'échelle) */
+.ecran-cadre { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; }
+.ecran {
+  position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0;
+  font-family: var(--police); color: #1d1a14; overflow: hidden;
+}
+.e-sprite { image-rendering: pixelated; vertical-align: middle; }
+.e-fond-papier {
+  position: absolute; inset: 0; background-color: #c9b458;
+  background-image: radial-gradient(ellipse at center, transparent 50%, #2b210d99 100%), var(--papier-peint);
+  background-size: auto, 64px 40px;
+}
+.e-titre-jeu { font: 96px/1 var(--police-titre); text-align: center; padding-top: 40px; color: #1c170b; text-shadow: 3px 0 #b0201a66, -3px 0 #1d6a8a66; }
+.e-sous-titre { text-align: center; font: 28px/1 var(--police-titre); letter-spacing: 6px; color: #3b3220; }
+.e-titre-ecran { font: 54px/1 var(--police-titre); text-align: center; padding-top: 30px; }
+.e-colonne { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 22px; }
+.e-ligne { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 8px; font-size: 18px; }
+.e-btn {
+  position: relative; display: inline-block; min-width: 240px; text-align: center;
+  font: 30px/1 var(--police-titre); padding: 7px 18px; background: #f3e9bd; color: #1d1a14;
+  border: 3px solid #2b2721; box-shadow: 4px 4px 0 #2b2721;
+}
+.e-btn-principal { background: #2b2721; color: #f3e9bd; }
+.e-btn-petit { min-width: 0; font-size: 22px; padding: 4px 12px; }
+.e-coin-bas-gauche { position: absolute; left: 24px; bottom: 20px; }
+.e-coin-bas-droite { position: absolute; right: 24px; bottom: 20px; }
+.e-discret { font: 20px var(--police-titre); color: #3b3220; }
+.e-couloir {
+  position: absolute; right: 70px; top: 170px; width: 120px; height: 220px;
+  background: linear-gradient(#050403, #1a1610); border: 5px solid #8a7633;
+  display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 40px #000;
+}
+.e-cartes { display: flex; gap: 28px; justify-content: center; margin-top: 44px; }
+.e-carte {
+  position: relative; width: 230px; padding: 20px; background: #f3e9bdee; border: 3px solid #2b2721;
+  box-shadow: 5px 5px 0 #2b2721; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+}
+.e-carte b { font: 36px/1 var(--police-titre); }
+.e-carte small { font-size: 15px; }
+.e-bonus { opacity: .78; border-style: dashed; }
+.e-grille { position: relative; display: grid; grid-template-columns: repeat(6, 110px); gap: 16px; justify-content: center; margin-top: 44px; }
+.e-niveau {
+  height: 100px; border: 3px solid #2b2721; background: #f3e9bd; box-shadow: 4px 4px 0 #2b2721;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.e-niveau b { font: 46px/1 var(--police-titre); }
+.e-niveau small { font-size: 12px; }
+.e-fait { background: #cfe3a8; }
+.e-courant { background: #2b2721; color: #f3e9bd; }
+.e-verrou { background: #a8955a; color: #5a4f35; box-shadow: none; }
+.e-fond-jeu { position: absolute; inset: 0; background: #0a0907; display: flex; flex-direction: column; }
+.e-hud { display: flex; align-items: center; gap: 14px; padding: 6px 12px; background: #000; color: #a89f80; font: 24px/1 var(--police-titre); }
+.e-hud b { color: #d9c45c; font-weight: normal; }
+.e-infos { position: relative; flex: 1; }
+.e-minicarte { position: relative; width: 90px; height: 40px; border: 2px dashed #6a6250; color: #6a6250; font: 16px var(--police-titre); display: flex; align-items: center; justify-content: center; }
+.e-plateau { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.e-plateau .maquette { position: relative; border: 0; border-radius: 0; width: 880px; }
+.e-viseur { position: absolute; width: 22px; height: 22px; border: 2px solid #fff6c8; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 6px #fff6c8; }
+.e-viseur::before, .e-viseur::after { content: ""; position: absolute; background: #fff6c8; }
+.e-viseur::before { left: 50%; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; }
+.e-viseur::after { top: 50%; left: -6px; right: -6px; height: 2px; margin-top: -1px; }
+.e-bas { display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: #000; }
+.e-touches { position: relative; flex: 1; color: #a89f80; font: 20px var(--police-titre); }
+.e-voile { position: absolute; inset: 0; background: #000000aa; }
+.e-voile-rouge { background: #3a0606b0; }
+.e-dialogue {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: #f3e9bd; border: 4px solid #2b2721; box-shadow: 8px 8px 0 #000;
+  padding: 8px 40px 26px; min-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.e-dialogue .e-titre-ecran { padding-top: 10px; font-size: 46px; }
+.e-dialogue-large { min-width: 640px; left: 56%; }
+.e-porte { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); filter: drop-shadow(0 0 24px #3cdc6e); }
+.e-stats { display: flex; gap: 30px; font-size: 16px; text-align: center; }
+.e-stats b { font: 36px/1 var(--police-titre); display: block; }
+.e-code { font-size: 18px; }
+.e-code b { position: relative; font: 30px var(--police-titre); background: #2b2721; color: #a6f07a; padding: 2px 10px; letter-spacing: 2px; }
+.e-champ { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 200px; padding: 5px 10px; background: #fff; border: 2px solid #2b2721; font-size: 17px; color: #666; }
+.e-champ-large { min-width: 300px; font: 30px var(--police-titre); color: #1d1a14; letter-spacing: 2px; }
+.e-gros-smiler { background: #050403; padding: 8px; border-radius: 50%; margin-top: 10px; box-shadow: 0 0 24px #fff6c855; }
+.e-flou { filter: blur(2px); }
+.e-texte { font-size: 17px; margin: 0; }
+.e-erreur { color: #a01a12; font-size: 15px; margin: 0; }
+.e-table { position: relative; margin: 22px auto 0; border-collapse: collapse; background: #f3e9bdee; font-size: 18px; box-shadow: 5px 5px 0 #2b2721; }
+.e-table th, .e-table td { border: 2px solid #2b2721; padding: 6px 28px; }
+.e-table th { background: #2b2721; color: #f3e9bd; font: 24px var(--police-titre); }
+.e-reglages { display: grid; grid-template-columns: 180px 340px; gap: 22px 20px; align-items: center; justify-content: center; margin-top: 44px; font-size: 20px; }
+.e-curseur { position: relative; height: 14px; background: #2b2721; border-radius: 7px; }
+.e-curseur i { display: block; height: 100%; background: #d9c45c; border-radius: 7px; }
+.e-case { position: relative; font-size: 18px; }
+.e-case::before { content: ""; display: inline-block; width: 16px; height: 16px; border: 2px solid #2b2721; background: #5fbf4a; margin-right: 8px; vertical-align: -3px; }
+.e-aide { position: relative; display: grid; grid-template-columns: 1fr 280px; gap: 28px; margin: 22px 60px 0; background: #f3e9bdee; border: 3px solid #2b2721; padding: 16px 22px; font-size: 16px; }
+.e-aide p { margin: 0 0 8px; }
+.e-legende { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.e-legende span { display: flex; align-items: center; gap: 6px; }
+
+/* noms des contrôles Qt affichés sur la maquette */
+.noms-visibles [data-ctrl] { position: relative; outline: 2px dashed #d0453a; outline-offset: 2px; }
+.noms-visibles [data-ctrl]::after {
+  content: attr(data-nom); position: absolute; left: -2px; top: -15px; z-index: 5;
+  font: 600 11px/1 var(--police-code); background: #d0453a; color: #fff; padding: 2px 4px; white-space: nowrap;
+}
+
+/* vue Écrans de l'app */
+#vue-ecrans { overflow: hidden; }
+.ecrans-principal { flex: 1; min-width: 0; overflow-y: auto; padding: 16px 24px 40px; }
+.ecrans-principal .ecran-cadre { max-width: 1100px; box-shadow: 0 0 0 1px var(--bord); }
+.ecrans-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 10px; max-width: 1100px; }
+.ecrans-entete h2 { font: 32px/1 var(--police-titre); color: var(--jaune); margin: 0 0 4px; }
+.ecrans-entete p { margin: 0; color: var(--texte-doux); }
+.table-controles { margin-top: 14px; border-collapse: collapse; font-size: 13px; max-width: 1100px; width: 100%; }
+.table-controles th, .table-controles td { border: 1px solid var(--bord); padding: 5px 10px; text-align: left; }
+.table-controles th { background: var(--panneau-2); color: var(--texte-doux); font-weight: 600; }
+.table-controles td:first-child { font-family: var(--police-code); color: var(--jaune); }
+
+/* slides : grilles d'écrans */
+.ecrans-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; align-content: start; }
+.ecrans-grille figure, .ecran-seul figure { margin: 0; }
+.ecrans-grille figcaption, .ecran-seul figcaption { font: 20px var(--police-titre); color: #2b2721; margin-top: 3px; }
+.ecrans-grille .ecran-cadre, .ecran-seul .ecran-cadre { border: 3px solid #2b2721; box-shadow: 4px 4px 0 #3b322080; border-radius: 2px; }
+.ecran-seul { max-width: 900px; margin: 0 auto; width: 100%; }
+.ecrans-trois { grid-template-columns: 1fr 1fr 1fr; }
+
+/* page d'export d'un écran seul (captures pour les documents) */
+body.mode-seul { background: #000; overflow: hidden; }
+body.mode-seul > *:not(#export-ecran) { display: none !important; }
+#export-ecran { width: 960px; }
+.e-menu { gap: 8px; margin-top: 18px; }
+.e-menu .e-btn { font-size: 26px; padding: 5px 18px; min-width: 230px; }
+.e-titre-jeu.e-compact { padding-top: 28px; font-size: 88px; }
+.e-touches { font-size: 18px; }
+.e-dialogue-large { min-width: 540px; left: 58%; }
+.e-dialogue-large .e-btn { min-width: 150px; }
+.slide .ecrans-grille { max-width: 880px; width: 100%; margin: 0 auto; }
+.slide .ecran-seul { max-width: 860px; }
+.deux-colonnes .ecran-seul { max-width: none; }

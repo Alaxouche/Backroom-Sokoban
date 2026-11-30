@@ -21,6 +21,7 @@
     <nav class="onglets" role="tablist">
       <button class="onglet actif" data-vue="dossier" role="tab">Dossier (50 questions)</button>
       <button class="onglet" data-vue="diagrammes" role="tab">Diagrammes UML</button>
+      <button class="onglet" data-vue="ecrans" role="tab">Écrans</button>
       <button class="onglet" data-vue="sprites" role="tab">Sprites</button>
       <button class="onglet" data-vue="maquette" role="tab">Maquette</button>
     </nav>
@@ -106,6 +107,31 @@
       </div>
     </section>
 
+    <!-- Écrans -->
+    <section id="vue-ecrans" class="vue">
+      <aside class="liste">
+        <div class="groupe-titre">Maquettes numériques</div>
+        <div id="liste-ecrans"></div>
+        <div class="liste-pied">
+          <label class="case"><input type="checkbox" id="chk-noms"> Afficher les noms des contrôles Qt</label>
+          <p class="aide">Version numérisée des maquettes papier du 05/11. Les noms des contrôles et leurs gestionnaires d'événements alimentent le manuel développeur.</p>
+        </div>
+      </aside>
+      <div class="ecrans-principal">
+        <div class="ecrans-entete">
+          <div>
+            <h2 id="ecran-titre"></h2>
+            <p id="ecran-note"></p>
+          </div>
+        </div>
+        <div id="ecran-vue"></div>
+        <table class="table-controles">
+          <thead><tr><th>Contrôle</th><th>Type Qt</th><th>Gestionnaire d'événement</th></tr></thead>
+          <tbody id="ecran-controles"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Sprites -->
     <section id="vue-sprites" class="vue">
       <div class="intro">
@@ -128,7 +154,10 @@
           <p>Maquette interactive (question 45) pour essayer les règles et l'ambiance avec la MOA. Ce n'est pas le code du jeu, qui sera écrit en C++ / Qt.</p>
           <ul>
             <li>Règle du sujet : le niveau est réussi quand toutes les caisses sont rangées sur les cibles. La porte de sortie s'ouvre alors (décor).</li>
-            <li>Bonus montrés : trou à combler (4 caisses = 3 cibles + 1 trou), zone sombre éclairée par la lampe, parasite qui bouge tous les 2 coups dans le noir.</li>
+            <li>Temps réel : les déplacements sont fluides (touche maintenue = on continue d'avancer), mais la poussée et le compteur de coups restent case par case.</li>
+            <li>La lampe torche suit la souris. Dans la zone sombre (à droite), on ne voit que son faisceau.</li>
+            <li>Smilers : ils restent dans le noir. Dès que vous y entrez, ils viennent vers vous très lentement. S'ils vous touchent, c'est perdu ; pointez-les avec la lampe pour les faire disparaître.</li>
+            <li>Bonus aussi montré : trou à combler (4 caisses = 3 cibles + 1 trou).</li>
           </ul>
           <pre id="maquette-texte"></pre>
         </div>
@@ -157,6 +186,7 @@
   <script src="dossier.js"></script>
   <script src="slides.js"></script>
   <script src="pixel.js"></script>
+  <script src="ecrans.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

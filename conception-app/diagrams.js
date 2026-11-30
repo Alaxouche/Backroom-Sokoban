@@ -122,8 +122,8 @@ ObjetMobile <|-- ObjetParasite`
     id: "modele",
     groupe: "Version corrigée (proposition)",
     titre: "Classes - modèle du jeu",
-    description: "Cœur du jeu en C++ pur (aucune classe Qt) : règles, état, annulation. Respecte le principe du Sokoban imposé par le sujet ; les éléments du thème marqués \"bonus\" s'ajoutent sans le changer.",
-    notes: "Conventions : un membre qui est un objet du jeu est dessiné comme association (pas répété en attribut). Les types \"valeur\" (Position, EtatNiveau, énumérations) restent en attribut. Méthodes en italique = abstraites. Chaque information n'est stockée qu'à un seul endroit.",
+    description: "Cœur du jeu en C++ pur (aucune classe Qt) : règles, état, annulation, temps réel. Le principe du Sokoban reste sur la grille ; les éléments marqués bonus (smilers, lampe, trous, zones) s'y ajoutent sans le changer.",
+    notes: "Conventions : un membre qui est un objet du jeu est dessiné comme association (pas répété en attribut). Les types valeur (Position, Vecteur, EtatNiveau, énumérations) restent en attribut. Méthodes en italique = abstraites. Position = case logique (règles) ; Vecteur = position continue (affichage fluide, smilers).",
     code: `classDiagram
 direction TB
 
@@ -137,9 +137,10 @@ class Partie {
   -etatInitial : EtatNiveau
   +Partie(n : Niveau, annulationsMax : int)
   +jouer(d : Direction) bool
+  +viser(cible : Vecteur)
+  +mettreAJour(dt : float)
   +annuler() bool
   +recommencer()
-  +ajouterTemps(dt : float)
   +getEtat() EtatPartie
   +getNiveau() Niveau
   +getNbCoups() int
@@ -160,7 +161,8 @@ class EtatNiveau {
   +posJoueur : Position
   +orientation : Direction
   +posCaisses : vector~Position~
-  +posParasites : vector~Position~
+  +posSmilers : vector~Vecteur~
+  +smilersVivants : vector~bool~
   +trousBouches : vector~bool~
 }
 
@@ -169,19 +171,21 @@ class Niveau {
   -nom : string
   +Niveau(numero : int, nom : string, lignes : vector~string~)
   +deplacerJoueur(d : Direction) ResultatCoup
+  +mettreAJour(dt : float)
+  +orienterLampe(cible : Vecteur)
   +estResolu() bool
-  +deplacerParasites()
+  +joueurDansLeNoir() bool
   +joueurTouche() bool
   +capturerEtat() EtatNiveau
   +restaurerEtat(e : EtatNiveau)
   +getMap() Map
   +getJoueur() Personnage
   +getCaisses() vector~Caisse~
-  +getParasites() vector~ObjetParasite~
-  +getNumero() int
-  +getNom() string
+  +getSmilers() vector~Smiler~
   -caisseEn(p : Position) Caisse*
   -estOccupe(p : Position) bool
+  -prochaineCaseVers(depart : Position, but : Position) Position
+  -estVisible(depuis : Vecteur, p : Vecteur) bool
 }
 
 class Map {
@@ -253,10 +257,14 @@ class Zone {
 class ObjetMobile {
   <<abstract>>
   #pos : Position
+  #posAffichee : Vecteur
   #ObjetMobile(p : Position)
   +getPosition() Position
+  +getPosAffichee() Vecteur
   +setPosition(p : Position)
   +deplacer(d : Direction)
+  +avancer(dt : float, vitesse : float)
+  +estEnMouvement() bool
 }
 class Personnage {
   -orientation : Direction
@@ -264,14 +272,30 @@ class Personnage {
   +deplacer(d : Direction)
   +getOrientation() Direction
   +setOrientation(d : Direction)
+  +getLampe() Lampe
+}
+class Lampe {
+  <<bonus>>
+  -angle : float
+  -demiOuverture : float
+  -portee : float
+  +orienterVers(cible : Vecteur, depuis : Vecteur)
+  +couvre(depuis : Vecteur, p : Vecteur) bool
+  +getAngle() float
 }
 class Caisse {
   +Caisse(p : Position)
 }
-class ObjetParasite {
+class Smiler {
   <<bonus>>
-  +ObjetParasite(p : Position)
-  +choisirDirection() Direction
+  -vitesse : float
+  -exposition : float
+  -vivant : bool
+  +Smiler(p : Position)
+  +poursuivre(cible : Vecteur, dt : float)
+  +exposer(dt : float)
+  +reposer(dt : float)
+  +estVivant() bool
 }
 
 class Position {
@@ -280,6 +304,12 @@ class Position {
   +colonne : int
   +voisine(d : Direction) Position
   +operator==(p : Position) bool
+}
+class Vecteur {
+  <<struct>>
+  +x : float
+  +y : float
+  +distance(v : Vecteur) float
 }
 class Direction {
   <<enumeration>>
@@ -322,7 +352,8 @@ Niveau ..> EtatNiveau : crée / restaure
 Niveau "1" *-- "1" Map : map
 Niveau "1" *-- "1" Personnage : joueur
 Niveau "1" *-- "1..*" Caisse : caisses
-Niveau "1" *-- "0..*" ObjetParasite : parasites
+Niveau "1" *-- "0..*" Smiler : smilers
+Personnage "1" *-- "1" Lampe : lampe
 Map "1" *-- "nbL x nbC" Case : cases
 Map "1" *-- "0..*" Zone : zones
 Map "1" --> "0..*" Trou : trous
@@ -334,18 +365,18 @@ Case <|-- Trou
 Case <|-- Sortie
 ObjetMobile <|-- Personnage
 ObjetMobile <|-- Caisse
-ObjetMobile <|-- ObjetParasite
+ObjetMobile <|-- Smiler
 
-note for Partie "Un coup = un déplacement ou une poussée\\n(définition du sujet). Aucune classe Qt ici :\\nle modèle est indépendant de l'interface."
-note for Niveau "Applique les règles : une seule caisse poussée,\\njamais tirée. estResolu() = toutes les caisses\\nrestantes sont sur une cible (niveau réussi)."
-note for Case "recevoirCaisse() renvoie false par défaut.\\nTrou (bonus) la redéfinit : s'il est ouvert,\\nil se bouche et renvoie true (la caisse disparaît)."`
+note for Partie "Un coup = un déplacement ou une poussée\\n(définition du sujet). jouer() est refusé tant que\\nle joueur glisse encore vers sa case.\\nAucune classe Qt : modèle indépendant de l'interface."
+note for Niveau "Règles sur la grille : une seule caisse poussée,\\njamais tirée. estResolu() = toutes les caisses\\nsur une cible. mettreAJour(dt) : animation fluide,\\nsmilers, lampe, contact (temps réel)."
+note for Smiler "Ne se déplace que sur les cases sombres,\\net seulement quand le joueur est dans le noir.\\nDisparaît après 0,6 s dans le faisceau."`
   },
   {
     id: "architecture",
     groupe: "Version corrigée (proposition)",
     titre: "Classes - architecture Qt (MVC)",
     description: "Interface Qt (fenêtre, écrans, dessin, gestionnaires d'événements) autour du modèle C++ pur. Le sujet impose Qt et demande une application la plus indépendante possible de l'interface.",
-    notes: "Vue = widgets Qt + VueJeu (dessin). Contrôleur = gestionnaires d'événements Qt (keyPressEvent, slots on...()). Ils n'appellent que l'interface publique du modèle. Changer d'interface = réécrire le paquet Interface seulement.",
+    notes: "Vue = widgets Qt + VueJeu (dessin, faisceau de la lampe). Contrôleur = gestionnaires d'événements Qt (clavier, souris, minuteur, slots on...()). Ils n'appellent que l'interface publique du modèle. VueJeu convertit les pixels de la souris en coordonnées de cases : le modèle ne connaît jamais les pixels.",
     code: `classDiagram
 direction TB
 
@@ -379,15 +410,19 @@ namespace Interface {
   }
   class EcranJeu {
     -minuteur : QTimer*
+    -touchesEnfoncees : QSet
     -lblInfos : QLabel*
     -btnAnnuler : QPushButton*
     -btnRecommencer : QPushButton*
     -btnMenu : QPushButton*
     #keyPressEvent(e : QKeyEvent*)
+    #keyReleaseEvent(e : QKeyEvent*)
+    #mouseMoveEvent(e : QMouseEvent*)
     #paintEvent(e : QPaintEvent*)
+    +onTic()
     +onAnnuler()
     +onRecommencer()
-    +onTic()
+    +onPause()
   }
   class EcranFin {
     -lblMessage : QLabel*
@@ -404,6 +439,7 @@ namespace Interface {
     -sprites : QHash
     +dessiner(peintre : QPainter*, p : Partie)
     +tailleCase(n : Niveau, zone : QSize) int
+    +versCases(point : QPoint) Vecteur
   }
   class Audio {
     +jouerMusique(nom : string)
@@ -503,14 +539,14 @@ ModeCustom ..> ChargeurNiveau : utilise
 ModeInfini ..> GenerateurNiveau : utilise
 ChargeurNiveau ..> ErreurNiveau : lance
 
-note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent Partie (jouer, annuler, recommencer),\\npuis update() ; paintEvent dessine via VueJeu."`
+note for EcranJeu "Contrôleur. minuteur : toutes les 16 ms, onTic()\\nappelle Partie::mettreAJour(dt) puis update().\\nmouseMoveEvent : setMouseTracking(true),\\nla souris oriente la lampe via Partie::viser()."`
   },
   {
     id: "cas-utilisation",
     groupe: "Autres diagrammes",
     titre: "Cas d'utilisation",
     description: "Ce que l'utilisateur peut faire avec MonSokoban. Mermaid n'a pas de vrai diagramme de cas d'utilisation : simulé avec un flowchart (StarUML ou PlantUML pour un rendu classique).",
-    notes: "\"Pousser une caisse\" étend \"Se déplacer\" (seulement si une caisse est devant). \"Lancer une partie\" inclut toujours le choix du mode. Le code de niveau est la suggestion du sujet pour reprendre au dernier niveau réussi.",
+    notes: "\"Pousser une caisse\" étend \"Se déplacer\" (seulement si une caisse est devant). \"Faire disparaître un smiler\" étend \"Orienter la lampe torche\" (seulement si la lampe vise un smiler). \"Lancer une partie\" inclut toujours le choix du mode. Le code de niveau est la suggestion du sujet pour reprendre au dernier niveau réussi.",
     code: `flowchart LR
   joueur(["Joueur"])
   createur(["Créateur de niveaux"])
@@ -523,6 +559,8 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
     uc13([Entrer un code de niveau])
     uc4([Se déplacer])
     uc5([Pousser une caisse])
+    uc15([Orienter la lampe torche - bonus])
+    uc16([Faire disparaître un smiler - bonus])
     uc6([Annuler un coup])
     uc7([Recommencer le niveau])
     uc8([Mettre en pause])
@@ -536,6 +574,7 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
   joueur --- uc1
   joueur --- uc13
   joueur --- uc4
+  joueur --- uc15
   joueur --- uc6
   joueur --- uc7
   joueur --- uc8
@@ -548,66 +587,117 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
 
   uc1 -.->|include| uc2
   uc3 -.->|extend| uc1
-  uc5 -.->|extend| uc4`
+  uc5 -.->|extend| uc4
+  uc16 -.->|extend| uc15`
   },
   {
     id: "sequence-coup",
     groupe: "Autres diagrammes",
     titre: "Séquence - jouer un coup",
-    description: "Du clavier à l'écran : ce qui se passe quand le joueur appuie sur une flèche.",
-    notes: "L'interface (EcranJeu) ne fait que transmettre la touche et redessiner : toutes les règles sont dans Niveau, l'historique et les compteurs dans Partie.",
+    description: "Du clavier au modèle : ce qui se passe quand le joueur appuie sur une flèche. La logique est sur la grille ; l'animation fluide est faite ensuite par la boucle temps réel.",
+    notes: "L'interface (EcranJeu) ne fait que transmettre la touche : toutes les règles sont dans Niveau, l'historique et les compteurs dans Partie. Une touche maintenue rejoue le coup à chaque fois que le joueur arrive sur sa case.",
     code: `sequenceDiagram
   actor J as Joueur
   participant E as EcranJeu
   participant P as Partie
   participant N as Niveau
   participant M as Map
-  participant V as VueJeu
 
   J->>E: appuie sur une flèche
-  E->>E: keyPressEvent(e)
+  E->>E: keyPressEvent(e), mémorise la touche
   E->>P: jouer(DROITE)
-  P->>N: capturerEtat()
-  N-->>P: avant
-  P->>N: deplacerJoueur(DROITE)
-  N->>M: estDansMap(dest)
-  alt une caisse est sur dest
-    N->>M: getCase(derrière).accepteCaisse()
-    alt refusé, ou case déjà occupée
-      N-->>P: BLOQUE
-    else accepté
-      N->>M: getCase(derrière).recevoirCaisse()
-      alt true : trou ouvert, il se bouche (bonus)
-        N->>N: supprimer la caisse
-      else false
-        N->>N: caisse.deplacer(DROITE)
+  alt le joueur glisse encore vers sa case
+    P-->>E: false (réessayé au prochain tic)
+  else le joueur est arrivé
+    P->>N: capturerEtat()
+    N-->>P: avant
+    P->>N: deplacerJoueur(DROITE)
+    N->>M: estDansMap(dest)
+    alt une caisse est sur dest
+      N->>M: getCase(derrière).accepteCaisse()
+      alt refusé, ou case déjà occupée
+        N-->>P: BLOQUE
+      else accepté
+        N->>M: getCase(derrière).recevoirCaisse()
+        alt true : trou ouvert, il se bouche (bonus)
+          N->>N: supprimer la caisse
+        else false
+          N->>N: caisse.deplacer(DROITE)
+        end
+        N->>N: joueur.deplacer(DROITE)
+        N-->>P: POUSSEE ou CAISSE_TOMBEE
       end
-      N->>N: joueur.deplacer(DROITE)
-      N-->>P: POUSSEE ou CAISSE_TOMBEE
+    else pas de caisse
+      N->>M: getCase(dest).estTraversable()
+      alt non traversable
+        N-->>P: BLOQUE
+      else traversable
+        N->>N: joueur.deplacer(DROITE)
+        N-->>P: DEPLACE
+      end
     end
-  else pas de caisse
-    N->>M: getCase(dest).estTraversable()
-    alt non traversable
-      N-->>P: BLOQUE
-    else traversable
-      N->>N: joueur.deplacer(DROITE)
-      N-->>P: DEPLACE
+    alt BLOQUE
+      P-->>E: false
+      E->>E: secousse + son "bloqué"
+    else le coup a eu lieu
+      P->>P: historique.empiler(avant), nbCoups++
+      P->>N: estResolu()
+      Note over P,N: si true : etat = GAGNEE
+      P-->>E: true
     end
   end
+  Note over E,N: le glissement vers la nouvelle case est animé par la boucle temps réel`
+  },
+  {
+    id: "sequence-temps-reel",
+    groupe: "Autres diagrammes",
+    titre: "Séquence - boucle temps réel (lampe, smilers)",
+    description: "Ce qui se passe à chaque image (environ 60 par seconde) : animation fluide, lampe torche orientée par la souris, smilers qui poursuivent le joueur dans le noir.",
+    notes: "Le modèle reçoit seulement un temps écoulé (dt) et une cible en coordonnées de cases : il ne dépend ni de Qt ni de la fréquence d'affichage.",
+    code: `sequenceDiagram
+  actor J as Joueur
+  participant E as EcranJeu
+  participant V as VueJeu
+  participant P as Partie
+  participant N as Niveau
+  participant S as Smiler
+  participant L as Lampe
 
-  alt BLOQUE
-    P-->>E: false
-    E->>E: secousse + son "bloqué"
-  else le coup a eu lieu
-    P->>P: historique.empiler(avant), nbCoups++
-    P->>N: estResolu()
-    Note over P,N: si true : etat = GAGNEE. Bonus : deplacerParasites() puis joueurTouche()
-    P-->>E: true
-  end
-  E->>E: update()
-  E->>V: dessiner(peintre, partie) dans paintEvent
-  opt etat = GAGNEE
-    E->>E: la porte de sortie s'ouvre, puis écran de fin
+  J->>E: bouge la souris
+  E->>E: mouseMoveEvent(e)
+  E->>V: versCases(e.pos())
+  V-->>E: cible (Vecteur)
+  E->>P: viser(cible)
+  P->>N: orienterLampe(cible)
+  N->>L: orienterVers(cible, position du joueur)
+
+  loop toutes les 16 ms (QTimer)
+    E->>E: onTic()
+    opt une flèche est maintenue
+      E->>P: jouer(direction)
+    end
+    E->>P: mettreAJour(dt)
+    P->>N: mettreAJour(dt)
+    N->>N: joueur et caisses avancent vers leur case
+    opt joueurDansLeNoir()
+      loop chaque smiler vivant
+        N->>N: prochaineCaseVers(smiler, joueur)
+        N->>S: poursuivre(centre de cette case, dt)
+      end
+    end
+    loop chaque smiler vivant
+      N->>L: couvre(joueur, smiler)
+      alt dans le faisceau et pas caché par un mur
+        N->>S: exposer(dt)
+        Note over S: disparaît après 0,6 s d'exposition
+      else hors du faisceau
+        N->>S: reposer(dt)
+      end
+    end
+    P->>N: joueurTouche()
+    Note over P: si true : etat = PERDUE
+    E->>E: update()
+    E->>V: dessiner(peintre, partie) dans paintEvent
   end`
   },
   {
@@ -652,13 +742,13 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
     groupe: "Autres diagrammes",
     titre: "États d'une partie",
     description: "Cycle de vie d'une instance de Partie (valeurs de l'énumération EtatPartie).",
-    notes: "La victoire n'est détectée qu'une fois : en état GAGNEE, jouer() et annuler() renvoient false. La pause est gérée par l'interface (navigation), pas par Partie.",
+    notes: "La victoire n'est détectée qu'une fois : en état GAGNEE, jouer() et annuler() renvoient false. La pause est gérée par l'interface (navigation) : le minuteur est arrêté, donc mettreAJour() n'est plus appelé.",
     code: `stateDiagram-v2
   direction LR
   [*] --> EN_COURS : niveau chargé
-  EN_COURS --> EN_COURS : jouer() / annuler() / recommencer()
+  EN_COURS --> EN_COURS : jouer() / mettreAJour() / annuler() / recommencer()
   EN_COURS --> GAGNEE : estResolu()
-  EN_COURS --> PERDUE : parasite touché ou temps écoulé (bonus)
+  EN_COURS --> PERDUE : touché par un smiler ou temps écoulé (bonus)
   PERDUE --> EN_COURS : annuler() ou recommencer()
   GAGNEE --> [*] : niveau suivant ou menu
 
@@ -668,10 +758,34 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
   end note`
   },
   {
+    id: "etats-smiler",
+    groupe: "Autres diagrammes",
+    titre: "États d'un smiler (bonus)",
+    description: "Comportement d'un smiler, décidé par le binôme : il vit dans le noir, approche très lentement quand le joueur y entre, disparaît sous la lampe torche.",
+    notes: "Valeurs proposées (à régler en jouant) : vitesse 0,45 case par seconde, 0,6 s d'exposition pour disparaître, contact à moins d'une demi-case.",
+    code: `stateDiagram-v2
+  direction LR
+  state "Exposé" as Expose
+  [*] --> Attente
+  Attente --> Poursuite : le joueur entre dans le noir
+  Poursuite --> Attente : le joueur sort du noir
+  Attente --> Expose : pris dans le faisceau
+  Poursuite --> Expose : pris dans le faisceau
+  Expose --> Poursuite : sort du faisceau
+  Expose --> Disparu : 0,6 s dans le faisceau
+  Poursuite --> [*] : touche le joueur (partie perdue)
+  Disparu --> [*]
+
+  note right of Poursuite
+    avance très lentement vers le joueur,
+    uniquement sur les cases sombres
+  end note`
+  },
+  {
     id: "navigation",
     groupe: "Autres diagrammes",
     titre: "Navigation entre écrans",
-    description: "Reprend les maquettes papier (menu, choix de niveau, pause). Chaque état = un widget Qt de la pile de FenetrePrincipale.",
+    description: "Reprend les maquettes papier (menu, choix de niveau, pause). Chaque état = un widget Qt de la pile de FenetrePrincipale. Voir l'onglet Écrans pour les maquettes numériques.",
     notes: "Le code de niveau (suggestion du sujet) permet de reprendre directement au dernier niveau réussi.",
     code: `stateDiagram-v2
   direction LR
@@ -696,11 +810,11 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
   ChoixNiveau --> Jeu : niveau débloqué
   Editeur --> Jeu : tester
 
-  Jeu --> Pause : Échap / engrenage
+  Jeu --> Pause : Échap / bouton Pause
   Pause --> Jeu : Reprendre
   Pause --> Menu : Quitter
   Jeu --> Fin : niveau réussi ou perdu
-  Fin --> Jeu : Suivant / Rejouer
+  Fin --> Jeu : Suivant / Rejouer / Annuler
   Fin --> Scores : enregistrer son nom
   Fin --> Menu : Menu
   Menu --> [*] : Quitter`
@@ -718,7 +832,7 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
 
   section Conception
   Cahier des charges, maquettes papier    :done, c1, 2026-11-05, 2026-11-18
-  Diagrammes UML, dossier de conception   :active, c2, 2026-11-18, 2026-12-13
+  Diagrammes UML, dossier, maquettes numériques :active, c2, 2026-11-18, 2026-12-13
   Validation par la MOA                   :milestone, m1, 2026-12-13, 0d
 
   section Développement C++ / Qt
@@ -726,7 +840,8 @@ note for EcranJeu "Contrôleur : keyPressEvent et les slots on...()\\nappellent 
   Niveaux (fichiers texte)                :d2, 2027-01-04, 2027-01-24
   Interface Qt (écrans, dessin, contrôles) :d3, 2027-01-04, 2027-01-31
   Version minimale terminée               :milestone, m2, 2027-01-31, 0d
-  Bonus (temps, codes, scores, thème)     :d4, 2027-02-01, 2027-02-14
+  Temps réel fluide, lampe, smilers       :d5, 2027-01-25, 2027-02-10
+  Bonus (temps, codes, scores)            :d4, 2027-02-01, 2027-02-14
   Gel des fonctionnalités                 :milestone, m3, 2027-02-14, 0d
 
   section Tests et documents

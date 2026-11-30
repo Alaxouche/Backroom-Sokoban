@@ -145,6 +145,7 @@
     "1mq3hfh", "ntxcgl", "fj7ejz", "1iz8df5", "ub6umc", "scg6me", // avant l'alignement sur le sujet
     "1cv0t35", "g2v8il", "n85kv0", "rfyuo2", "1mn9h70", "hsyhrw", "mxv8k1", "1kk0oek", "kuksw9", // avant le nettoyage typographique
     "pns3nf", // cas d'utilisation avec chevrons mal affichés
+    "1sgajhw", "gz3nnp", "15ju6nv", "1byref9", "1pj8edx", // avant temps réel, lampe et smilers
   ];
 
   const courant = () => diagrammes.find((d) => d.id === courantId);
@@ -546,6 +547,29 @@
     };
   })();
 
+  // Vue "Écrans" : maquettes numériques (ecrans.js)
+  let ecranCourant = window.ECRANS[0].id;
+  function afficherListeEcrans() {
+    $("#liste-ecrans").innerHTML = window.ECRANS.map((e) =>
+      `<button class="item-diagramme${e.id === ecranCourant ? " actif" : ""}" data-ecran-id="${e.id}">${e.titre}</button>`).join("");
+  }
+  function afficherEcran(id) {
+    ecranCourant = id;
+    const def = window.ECRANS.find((e) => e.id === id);
+    $("#ecran-titre").textContent = def.titre;
+    $("#ecran-note").textContent = def.note || "";
+    window.construireEcran($("#ecran-vue"), id, { noms: $("#chk-noms").checked });
+    $("#ecran-controles").innerHTML = window.controlesEcran(id).map((c) =>
+      `<tr><td>${c.nom}</td><td>${c.type}</td><td>${c.gestionnaire}</td></tr>`).join("") ||
+      `<tr><td colspan="3">Aucun contrôle</td></tr>`;
+    afficherListeEcrans();
+  }
+  $("#liste-ecrans").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ecran-id]");
+    if (b) afficherEcran(b.dataset.ecranId);
+  });
+  $("#chk-noms").addEventListener("change", () => afficherEcran(ecranCourant));
+
   // Vue "Sprites"
   function afficherGalerie() {
     const avecFond = $("#chk-apercu").checked;
@@ -603,6 +627,7 @@
     }
     if (nom === "diagrammes") requestAnimationFrame(appliquerZoom);
     if (nom === "dossier") Dossier.ajusterTout();
+    if (nom === "ecrans") afficherEcran(ecranCourant);
   }
   $$(".onglet").forEach((o) => o.addEventListener("click", () => ouvrirVue(o.dataset.vue)));
 
@@ -675,6 +700,11 @@
         return `<div class="carte"><h3>Q${q.n} - ${Dossier.LIBELLES[q.statut]}</h3><div class="reponse">${txt.innerHTML}</div>` +
           (q.niveau ? `<pre>${q.niveau.replace(/</g, "&lt;")}</pre>` : "") + `</div>`;
       }).join("");
+    });
+    $$("[data-ecran]", slideEl).forEach((el) => {
+      const def = window.ECRANS.find((e) => e.id === el.dataset.ecran);
+      el.innerHTML = `<figure><div></div>${el.dataset.legende === "non" ? "" : `<figcaption>${def ? def.titre : el.dataset.ecran}</figcaption>`}</figure>`;
+      window.construireEcran(el.querySelector("figure > div"), el.dataset.ecran, { noms: el.dataset.noms === "oui" });
     });
     $$("[data-a-faire]", slideEl).forEach((el) => {
       const restantes = qs.filter((q) => q.statut === "a-faire");
@@ -787,6 +817,19 @@
       selectionner(params.get("diagramme"));
     }
     if (params.has("vue")) ouvrirVue(params.get("vue"));
+    if (params.has("ecran")) {
+      if (params.has("seul")) {
+        // page réduite à un seul écran, à 960 x 540 (captures pour les documents)
+        const cadre = document.createElement("div");
+        cadre.id = "export-ecran";
+        document.body.appendChild(cadre);
+        document.body.classList.add("mode-seul");
+        window.construireEcran(cadre, params.get("ecran"), { noms: params.has("noms") });
+      } else {
+        ecranCourant = params.get("ecran");
+        ouvrirVue("ecrans");
+      }
+    }
     if (params.has("slide")) { indexSlide = (+params.get("slide") || 1) - 1; ouvrirPresentation(); }
   })();
 })();

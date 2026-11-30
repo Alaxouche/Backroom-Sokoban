@@ -258,47 +258,30 @@ window.SPRITES = {
       "label": "Personnage (droite)", "categorie": "Personnage", "apercu": "sol",
       "mirror": "perso_gauche"
     },
-    "parasite": {
-      "label": "Objet parasite", "categorie": "Entités", "apercu": "sol",
+    "smiler": {
+      "label": "Smiler (zones sombres)", "categorie": "Entités", "apercu": "sol",
       "rows": [
         "................",
+        ".....DDDDDD.....",
+        "...DDKKKKKKDD...",
+        "..DKKKKKKKKKKD..",
+        ".DKKllKKKKllKKD.",
+        ".DKlWWlKKlWWlKD.",
+        ".DKKllKKKKllKKD.",
+        ".DKKKKKKKKKKKKD.",
+        ".DWKKKKKKKKKKWD.",
+        ".DKWKWKWKWKWKWD.",
+        "..KWWWWWWWWWWK..",
+        "..DKWKWKWKWKWD..",
+        "...DKKKKKKKKD...",
+        ".....DDDDDD.....",
         "................",
-        "................",
-        "......mmmm......",
-        "....mmMMMMmm....",
-        "...mMMMMMMMMm...",
-        "..mMMWWWWMMMMm..",
-        "..mMWWRRWWMMMm..",
-        ".mMMWWRRWWMMMMm.",
-        ".mMMMWWWWMMMMMm.",
-        ".mMMMMMMMMMMMMm.",
-        "mMMmMMMMMMMmMMm.",
-        "m.mm.mmMMmm.mm.m",
-        "m..m..m..m..m..m",
-        "...........m....",
         "................"
       ]
     },
-    "monstre": {
-      "label": "Entité (zones sombres)", "categorie": "Entités", "apercu": "sol",
-      "rows": [
-        "......DDDD......",
-        ".....DKKKKD.....",
-        ".....KWKKWK.....",
-        ".....KKKKKK.....",
-        ".....KKKKKK.....",
-        "......KKKK......",
-        "....KKKKKKKK....",
-        "...KKKKKKKKKK...",
-        "..KK.KKKKKK.KK..",
-        "..K..KKKKKK..K..",
-        ".KK..KKKKKK..KK.",
-        ".K...KKKKKK...K.",
-        "K....KK..KK....K",
-        ".....KK..KK.....",
-        ".....KK..KK.....",
-        "....KKK..KKK...."
-      ]
+    "smiler_eclaire": {
+      "label": "Smiler pris dans la lampe (disparaît)", "categorie": "Entités", "apercu": "sol",
+      "from": "smiler", "recolor": { "K": "G", "D": ".", "l": "G" }
     },
     "eau_amande": {
       "label": "Bouteille (monnaie d'annulation)", "categorie": "Objets", "apercu": "sol",

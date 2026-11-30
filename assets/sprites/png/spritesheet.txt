@@ -12,8 +12,8 @@
 11	perso_haut	x=176
 12	perso_gauche	x=192
 13	perso_droite	x=208
-14	parasite	x=224
-15	monstre	x=240
+14	smiler	x=224
+15	smiler_eclaire	x=240
 16	eau_amande	x=256
 17	neon	x=272
 18	zone_sombre	x=288

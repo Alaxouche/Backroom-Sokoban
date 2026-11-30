@@ -71,9 +71,13 @@ Il attend : des règles comprises en une minute (aide intégrée, premiers nivea
 
 *Statut : décidé*
 
-Règles du sujet, sans les remettre en cause : le personnage se déplace d'une case dans les 4 directions ; il pousse une seule caisse à la fois ; il ne tire jamais ; il ne peut pas pousser une caisse contre un mur ou une autre caisse (donc jamais deux caisses alignées).  
-Ajouts du thème, en bonus et sans changer le principe (à faire valider par la MOA) : trou (infranchissable ; une caisse poussée dedans le bouche et disparaît) ; parasite qui erre dans les zones sombres (le toucher fait perdre).  
-La sortie est un simple décor : la porte s'ouvre à l'écran quand le niveau est réussi, il n'y a pas à l'atteindre.
+Règles du sujet, sans les remettre en cause : le personnage se déplace d'une case dans les 4 directions ; il pousse une seule caisse à la fois ; il ne tire jamais ; il ne peut pas pousser une caisse contre un mur ou une autre caisse (donc jamais deux caisses alignées). Un coup = un déplacement ou une poussée.  
+Temps réel : l'affichage est fluide (le personnage glisse d'une case à l'autre, une touche maintenue enchaîne les pas), mais les règles et le compteur restent case par case.  
+Ajouts du thème, en bonus et sans changer le principe (à faire valider par la MOA) :  
+- lampe torche orientée avec la souris ;  
+- smilers : ils ne se déplacent que dans les zones sombres. Dès que le joueur y entre, ils avancent vers lui très lentement, jusqu'à le toucher (partie perdue) ou être pris dans le faisceau de la lampe (ils disparaissent) ;  
+- trou : infranchissable ; une caisse poussée dedans le bouche et disparaît.  
+La sortie est un simple décor : la porte s'ouvre à l'écran quand le niveau est réussi.
 
 ### Q9. Quelle est la condition de victoire précise : toutes les caisses sur des cibles, ou toutes les cibles couvertes ? Que se passe-t-il si leur nombre diffère ?
 
@@ -96,7 +100,7 @@ Bonus : détecter une caisse coincée dans un coin hors cible et afficher "Caiss
 *Statut : proposé, à valider*
 
 Version minimale (sujet) : application Qt "MonSokoban" ; règles du Sokoban ; au moins 2 niveaux en fichiers texte, de difficulté croissante ; compteur de coups (déplacements + poussées) ; niveau suivant quand le niveau est réussi ; recommencer ; menu, aide, paramètres ; thème graphique Backrooms.  
-Bonus, par ordre de priorité (ceux cités par le sujet en premier) : 1. annuler (tout l'historique) ; 2. temps écoulé ; 3. code de fin de niveau pour reprendre au dernier niveau réussi ; 4. tableau des scores ; 5. éditeur de niveaux ; 6. trous ; 7. zones sombres + lampe ; 8. parasite + Game Over ; 9. skins ; 10. mode infini (génération procédurale) ; 11. sauvegarde en cours de partie, vidéo de fond.
+Bonus, par ordre de priorité (ceux cités par le sujet en premier) : 1. annuler (tout l'historique) ; 2. temps écoulé ; 3. code de fin de niveau pour reprendre au dernier niveau réussi ; 4. tableau des scores ; 5. déplacement fluide en temps réel ; 6. zones sombres et lampe torche orientée à la souris ; 7. smilers et écran Game Over ; 8. éditeur de niveaux ; 9. trous ; 10. skins ; 11. mode infini (génération procédurale) ; 12. sauvegarde en cours de partie, vidéo de fond.
 
 ### Q12. Proposez-vous une annulation de coup ? Sur un seul coup ou sur tout l'historique ?
 
@@ -133,7 +137,7 @@ Bonus : sauvegarder une partie en cours (positions + compteurs) pour la reprendr
 *Statut : proposé, à valider*
 
 Systèmes : ceux des salles de TP (Windows) et nos ordinateurs ; compilation avec Qt Creator.  
-Réactivité : réponse visible à une touche en moins de 100 ms.  
+Temps réel : boucle d'environ 60 images par seconde (QTimer à 16 ms) ; réponse visible à une touche en moins de 100 ms ; un pas dure environ 0,15 s.  
 Taille maximale d'un niveau : 30 x 20 cases. Fenêtre de 1280 x 720 minimum, redimensionnable.  
 Robustesse : aucun plantage, même si un fichier de niveau est absent ou faux.
 
@@ -160,20 +164,21 @@ Diagrammes : "Cas d'utilisation" (docs/diagrammes/cas-utilisation.svg).
 *Statut : proposé, à valider*
 
 Scénario nominal :  
-1. Le joueur appuie sur une flèche.  
+1. Le joueur appuie sur une flèche (ou la maintient).  
 2. Le système vérifie la case visée : elle est libre.  
-3. Le personnage avance d'une case, le compteur de coups augmente.  
-4. L'écran est mis à jour.  
+3. Le personnage glisse jusqu'à la case suivante, le compteur de coups augmente.  
+4. L'écran est mis à jour en continu.  
   
 Scénarios alternatifs :  
+1a. Le personnage glisse encore vers sa case : la touche est gardée, le pas part dès qu'il est arrivé.  
 2a. Mur (ou trou non bouché) : rien ne bouge, le compteur ne change pas, retour "bloqué" (petite secousse + son).  
 2b. Une caisse est devant et la case derrière est libre : la caisse avance aussi (extension "Pousser une caisse"), compteurs de coups et de poussées +1.  
 2c. Une caisse est devant, mais derrière il y a un mur ou une autre caisse : bloqué, comme 2a.  
 2d. (bonus) La caisse est poussée dans un trou : le trou se bouche, la caisse disparaît.  
 3a. Toutes les caisses sont sur des cibles : niveau réussi, la porte de sortie s'ouvre, écran de fin (score, code du niveau suivant).  
-3b. (bonus) Le joueur touche un parasite : partie perdue, écran Game Over.
+3b. (bonus) Le joueur entre dans une zone sombre : les smilers avancent vers lui très lentement. S'il les pointe avec la lampe (souris), ils disparaissent ; si l'un d'eux le touche, partie perdue (écran Game Over).
 
-Diagrammes : "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg).
+Diagrammes : "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg), "Séquence - boucle temps réel (lampe, smilers)" (docs/diagrammes/sequence-temps-reel.svg), "États d'un smiler (bonus)" (docs/diagrammes/etats-smiler.svg).
 
 ### Q20. "Pousser une caisse" est-il un cas d'utilisation à part ou une extension de "se déplacer" ?
 
@@ -188,9 +193,9 @@ Diagrammes : "Cas d'utilisation" (docs/diagrammes/cas-utilisation.svg).
 *Statut : décidé*
 
 Le manuel développeur demandé par le sujet impose : cas d'utilisation, diagrammes de classes, diagrammes de séquences, et les autres diagrammes utiles.  
-Nous fournissons : cas d'utilisation ; 2 diagrammes de classes (modèle, architecture Qt) ; 2 diagrammes de séquence (jouer un coup, charger un niveau) ; états d'une partie ; navigation entre écrans (états). Plus le Gantt pour le rapport. Chaque diagramme est accompagné d'une justification et de commentaires (exigence du sujet).
+Nous fournissons : cas d'utilisation ; 2 diagrammes de classes (modèle, architecture Qt) ; 3 diagrammes de séquence (jouer un coup, boucle temps réel avec lampe et smilers, charger un niveau) ; états d'une partie ; états d'un smiler ; navigation entre écrans. Plus le Gantt pour le rapport et les maquettes numériques des écrans. Chaque diagramme est accompagné d'une justification et de commentaires (exigence du sujet).
 
-Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Classes - architecture Qt (MVC)" (docs/diagrammes/architecture.svg), "Cas d'utilisation" (docs/diagrammes/cas-utilisation.svg), "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg), "Séquence - charger un niveau" (docs/diagrammes/sequence-chargement.svg), "États d'une partie" (docs/diagrammes/etats-partie.svg), "Navigation entre écrans" (docs/diagrammes/navigation.svg), "Planning (Gantt)" (docs/diagrammes/planning.svg).
+Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Classes - architecture Qt (MVC)" (docs/diagrammes/architecture.svg), "Cas d'utilisation" (docs/diagrammes/cas-utilisation.svg), "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg), "Séquence - boucle temps réel (lampe, smilers)" (docs/diagrammes/sequence-temps-reel.svg), "Séquence - charger un niveau" (docs/diagrammes/sequence-chargement.svg), "États d'une partie" (docs/diagrammes/etats-partie.svg), "États d'un smiler (bonus)" (docs/diagrammes/etats-smiler.svg), "Navigation entre écrans" (docs/diagrammes/navigation.svg), "Planning (Gantt)" (docs/diagrammes/planning.svg).
 
 ## 4. Diagramme de classes et modèle
 
@@ -241,7 +246,7 @@ Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg).
 
 *Statut : proposé, à valider*
 
-Compositions (la partie possède, détruite avec le tout) : Partie compose 1 Niveau et 1 Historique ; Niveau compose 1 Map, 1 Personnage, 1..* Caisse, 0..* ObjetParasite ; Map compose nbL x nbC Case et 0..* Zone ; TableauScores compose 0..* Score.  
+Compositions (la partie possède, détruite avec le tout) : Partie compose 1 Niveau et 1 Historique ; Niveau compose 1 Map, 1 Personnage, 1..* Caisse, 0..* Smiler ; Personnage compose 1 Lampe ; Map compose nbL x nbC Case et 0..* Zone ; TableauScores compose 0..* Score.  
 Associations simples : Map -> 0..* Trou (accès direct à des cases qu'elle possède déjà) ; FenetrePrincipale -> 1 ModeDeJeu (mode courant).  
 Pas d'agrégation : aucun objet n'est partagé entre plusieurs propriétaires.
 
@@ -252,7 +257,7 @@ Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Classes -
 *Statut : proposé, à valider*
 
 Tous les attributs sont privés, sauf la position d'ObjetMobile (protégée, utilisée par les classes filles) et les structures simples (Position, EtatNiveau, Score).  
-Publiques : seulement ce que l'interface appelle (jouer, annuler, recommencer, getters de lecture pour le dessin). Les méthodes internes de Niveau (caisseEn, estOccupe) sont privées.
+Publiques : seulement ce que l'interface appelle (jouer, annuler, recommencer, getters de lecture pour le dessin). Les méthodes internes de Niveau (caisseEn, estOccupe, prochaineCaseVers, estVisible) sont privées.
 
 Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg).
 
@@ -268,8 +273,8 @@ Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Séquence
 
 *Statut : proposé, à valider*
 
-Pile de copies de l'état (classe Historique, pile d'EtatNiveau : positions du joueur, des caisses, des parasites et état des trous). Avant chaque coup réussi, Partie empile l'état précédent ; annuler() dépile et restaure.  
-Plus simple et plus sûr qu'une pile de coups à "défaire" : rien à recalculer, et les déplacements aléatoires des parasites sont gérés aussi. Le coût mémoire est négligeable (quelques positions par coup).
+Pile de copies de l'état (classe Historique, pile d'EtatNiveau : positions du joueur, des caisses, des smilers (position et présence) et état des trous). Avant chaque coup réussi, Partie empile l'état précédent ; annuler() dépile et restaure.  
+Plus simple et plus sûr qu'une pile de coups à "défaire" : rien à recalculer, et les déplacements en temps réel des smilers sont gérés aussi. Le coût mémoire est négligeable (quelques positions par coup).
 
 Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg).
 
@@ -277,7 +282,7 @@ Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg).
 
 *Statut : décidé*
 
-Oui, c'est demandé par le sujet. Aucune classe du modèle n'utilise Qt (std::string, std::vector, pas de QString). L'interface lit le modèle (getType, getPosition...) et appelle ses méthodes publiques. On pourrait remplacer Qt par une interface console sans changer une ligne du modèle.
+Oui, c'est demandé par le sujet. Aucune classe du modèle n'utilise Qt (std::string, std::vector, pas de QString). L'interface lit le modèle (getType, getPosition...) et appelle ses méthodes publiques. On pourrait remplacer Qt par une interface console sans changer une ligne du modèle. La position de la souris est convertie en coordonnées de cases par VueJeu avant d'arriver au modèle, qui ne connaît jamais les pixels.
 
 Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Classes - architecture Qt (MVC)" (docs/diagrammes/architecture.svg).
 
@@ -290,7 +295,7 @@ Diagrammes : "Classes - modèle du jeu" (docs/diagrammes/modele.svg), "Classes -
 Oui.  
 Modèle (C++ pur) : Partie, Historique, Niveau, Map, Case et ses filles, ObjetMobile et ses filles, ChargeurNiveau, ModeDeJeu, Progression, TableauScores, Parametres.  
 Vue (Qt) : les écrans (QWidget) et VueJeu, qui dessine le plateau avec QPainter.  
-Contrôleur : les gestionnaires d'événements Qt (EcranJeu::keyPressEvent, slots onAnnuler, onRecommencer...) et FenetrePrincipale pour passer d'un écran à l'autre.
+Contrôleur : les gestionnaires d'événements Qt (EcranJeu::keyPressEvent, keyReleaseEvent, mouseMoveEvent, onTic du minuteur, slots onAnnuler, onRecommencer...) et FenetrePrincipale pour passer d'un écran à l'autre.
 
 Diagrammes : "Classes - architecture Qt (MVC)" (docs/diagrammes/architecture.svg).
 
@@ -298,10 +303,10 @@ Diagrammes : "Classes - architecture Qt (MVC)" (docs/diagrammes/architecture.svg
 
 *Statut : proposé, à valider*
 
-Rafraîchissement complet : après chaque action, le contrôleur appelle update() sur l'écran de jeu, qui redessine tout le plateau dans paintEvent. Le minuteur (QTimer) fait de même chaque seconde pour le temps.  
-Pas d'observateur : le modèle ne change que suite à une action de l'interface, donc l'interface sait toujours quand redessiner. Cela garde le modèle sans aucune dépendance (pas de signaux Qt dans le modèle).
+Rafraîchissement complet, en temps réel : un QTimer appelle EcranJeu::onTic() toutes les 16 ms (environ 60 images par seconde). onTic() appelle Partie::mettreAJour(dt) (animation, smilers, lampe), puis update(), qui redessine tout le plateau dans paintEvent.  
+Pas d'observateur : c'est l'interface qui fait avancer le temps, elle sait donc toujours quand redessiner. Le modèle reste sans dépendance (pas de signaux Qt dans le modèle).
 
-Diagrammes : "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg).
+Diagrammes : "Séquence - boucle temps réel (lampe, smilers)" (docs/diagrammes/sequence-temps-reel.svg).
 
 ### Q34. Sous quel format stockez-vous les niveaux : fichier texte au format Sokoban courant (# mur, @ joueur, $ caisse, . cible, * caisse sur cible, + joueur sur cible) ou autre format ?
 
@@ -309,7 +314,7 @@ Diagrammes : "Séquence - jouer un coup" (docs/diagrammes/sequence-coup.svg).
 
 Format Sokoban courant, un fichier par niveau (niveaux/niveau01.txt, niveau02.txt...).  
 Symboles : # mur, espace sol, . cible, $ caisse, * caisse sur cible, @ joueur, + joueur sur cible, E porte de sortie (décor, dans un mur).  
-Ajouts bonus : O trou, P parasite, et après la grille des lignes "ZONE SOMBRE ligne colonne largeur hauteur".  
+Ajouts bonus : O trou, S smiler, et après la grille des lignes "ZONE SOMBRE ligne colonne largeur hauteur".  
 Première ligne : ";" suivi du nom du niveau.
 
 ```
@@ -370,7 +375,8 @@ Graphique : imposé par le sujet ("application graphique", API Qt). C'est aussi 
 *Statut : proposé, à valider*
 
 D'après nos maquettes papier (05/11) : menu principal (Jouer, Code niveau, Scores, Paramètres, Aide, Crédits, Quitter), choix du mode, choix du niveau (vignettes + Précédent), jeu, pause (Reprendre, Quitter), fin de niveau (victoire : score + code ; ou Game Over), scores, paramètres, aide.  
-Chaque écran est un widget d'une QStackedWidget ; les transitions sont décrites dans le diagramme "Navigation entre écrans".
+Chaque écran est un widget d'une QStackedWidget ; les transitions sont décrites dans le diagramme "Navigation entre écrans".  
+Version numérisée de tous les écrans : onglet Écrans de l'atelier (11 écrans, avec les noms des contrôles Qt).
 
 Diagrammes : "Navigation entre écrans" (docs/diagrammes/navigation.svg).
 
@@ -378,20 +384,20 @@ Diagrammes : "Navigation entre écrans" (docs/diagrammes/navigation.svg).
 
 *Statut : proposé, à valider*
 
-Flèches (comme dans le sujet) ou ZQSD : se déplacer. U ou Ctrl+Z : annuler. R : recommencer. Échap : pause, ou retour à l'écran précédent.  
-Oui : rappel permanent en bas de l'écran de jeu, et boutons cliquables Annuler / Recommencer / Menu (comme dans les exemples du sujet).
+Flèches (comme dans le sujet) ou ZQSD : se déplacer ; maintenir la touche pour avancer en continu. Souris : orienter la lampe torche (bonus). U ou Ctrl+Z : annuler. R : recommencer. Échap : pause, ou retour à l'écran précédent.  
+Oui : rappel permanent en bas de l'écran de jeu, et boutons cliquables Annuler, Recommencer, Pause (comme dans les exemples du sujet).
 
 ### Q41. Quelles informations affichez-vous pendant la partie (numéro du niveau, nombre de coups, temps) ?
 
 *Statut : proposé, à valider*
 
-Numéro et nom du niveau, nombre de coups, nombre de poussées, temps écoulé, caisses rangées (ex. 2/4), annulations restantes si elles sont limitées. Bonus : mini-carte en haut à droite (maquette papier).
+Numéro et nom du niveau, nombre de coups, nombre de poussées, temps écoulé, caisses rangées (ex. 2/4), annulations restantes si elles sont limitées, smilers restants (bonus). Bonus : mini-carte en haut à droite (maquette papier).
 
 ### Q42. Comment rendez-vous visibles les états importants, comme une caisse posée sur une cible ?
 
 *Statut : proposé, à valider*
 
-Caisse sur cible : image différente (bande verte + lueur). Niveau réussi : la porte de sortie s'ouvre, panneau EXIT allumé. Trou bouché : caisse enfoncée dans le sol. Zones sombres : on ne voit qu'autour de la lampe du personnage. Images : voir l'onglet Sprites.
+Caisse sur cible : image différente (bande verte + lueur). Niveau réussi : la porte de sortie s'ouvre, panneau EXIT allumé. Trou bouché : caisse enfoncée dans le sol. Zones sombres : on ne voit que le faisceau de la lampe (un cône orienté vers la souris) et un petit halo autour du personnage. Smiler pris dans la lumière : il pâlit puis disparaît. Images : voir l'onglet Sprites.
 
 ### Q43. Quel retour donnez-vous lorsqu'un coup est impossible : aucun, un son, un message ?
 
@@ -409,7 +415,7 @@ Images de 16 x 16 pixels agrandies par un facteur entier (x 2 à x 4), choisi po
 
 *Statut : à compléter*
 
-Oui : maquettes papier (05/11 : menu, choix de niveau, pause, écran de jeu avec zones éclairées) et maquette jouable dans l'atelier de conception.  
+Oui : maquettes papier (05/11 : menu, choix de niveau, pause, écran de jeu avec zones éclairées), version numérisée de tous les écrans (onglet Écrans), et maquette jouable en temps réel (lampe, smilers) dans l'atelier de conception.  
 À faire : la montrer à une personne extérieure au binôme, puis à la MOA lors d'une séance, et noter leurs remarques ici.
 
 ## 7. Tests et validation
@@ -429,7 +435,8 @@ T7 annuler : état précédent restauré ; pile vide -> refusé.
 T8 recommencer : état de départ et compteurs à zéro.  
 T9 victoire unique (Q48).  
 T10 niveaux invalides refusés (Q35).  
-Bonus : T11 trou, T12 parasite.
+Bonus : T11 trou ; T12 smiler immobile tant que le joueur est hors du noir ; T13 smiler qui ne sort jamais des cases sombres ; T14 smiler dans le faisceau qui disparaît ; T15 contact = partie perdue ; T16 le faisceau ne traverse pas les murs.  
+Les tests du temps réel appellent mettreAJour(dt) avec un dt fixe : ils restent reproductibles.
 
 ### Q47. Quels petits niveaux de test construisez-vous pour vérifier chaque règle une par une ?
 

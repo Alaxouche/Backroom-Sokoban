@@ -9,9 +9,10 @@
 3. Fonctionnalités du logiciel
    1. Lancer le jeu et naviguer dans les menus
    2. Jouer un niveau
-   3. Annuler, recommencer, mettre en pause
-   4. Fin d'un niveau et code de niveau
-   5. Scores, paramètres et aide
+   3. Zones sombres, lampe torche et smilers
+   4. Annuler, recommencer, mettre en pause
+   5. Fin d'un niveau et code de niveau
+   6. Scores, paramètres et aide
 
 ## 2. Présentation du jeu
 
@@ -54,7 +55,8 @@ Dans l'écran de choix du niveau, cliquez sur un niveau débloqué. Les niveaux 
 
 | Touche | Action |
 |---|---|
-| flèches haut, bas, gauche, droite (ou Z, Q, S, D) | se déplacer, pousser une caisse |
+| flèches haut, bas, gauche, droite (ou Z, Q, S, D) | se déplacer, pousser une caisse ; gardez la touche enfoncée pour avancer en continu |
+| souris | orienter la lampe torche |
 | U ou Ctrl+Z | annuler le dernier coup |
 | R | recommencer le niveau |
 | Échap | pause |
@@ -69,19 +71,30 @@ Une caisse bien rangée prend une bande verte. Si un déplacement est impossible
 
 `[Capture : écran de jeu, avec les informations du haut et les touches rappelées en bas]`
 
-### 3.3 Annuler, recommencer, mettre en pause
+### 3.3 Zones sombres, lampe torche et smilers
+
+Certaines parties des niveaux sont plongées dans le noir. Vous n'y voyez que ce qu'éclaire votre lampe torche : elle pointe toujours vers votre souris.
+
+Dans le noir vivent les **smilers** : deux yeux et un grand sourire. Ils ne sortent jamais des zones sombres. Dès que vous y entrez, ils s'approchent de vous, très lentement.
+- S'ils vous touchent, la partie est perdue. Vous pouvez alors annuler votre dernier coup ou recommencer.
+- Pointez votre lampe sur eux : au bout d'un court instant dans la lumière, ils disparaissent.
+- La lumière ne traverse ni les murs ni les caisses.
+
+`[Capture : zone sombre, faisceau de la lampe sur un smiler]`
+
+### 3.4 Annuler, recommencer, mettre en pause
 
 - **Annuler** (bouton ou U) : revient au coup précédent. Vous pouvez annuler plusieurs fois, jusqu'au début du niveau.
 - **Recommencer** (bouton ou R) : remet le niveau dans son état de départ et remet les compteurs à zéro.
-- **Pause** (engrenage ou Échap) : met le jeu en pause. Choisissez *Reprendre* ou *Quitter*.
+- **Pause** (bouton Pause ou Échap) : met le jeu en pause ; le temps et les smilers s'arrêtent. Choisissez *Reprendre*, *Recommencer*, *Paramètres* ou *Quitter la partie*.
 
-### 3.4 Fin d'un niveau et code de niveau
+### 3.5 Fin d'un niveau et code de niveau
 
 Quand toutes les caisses sont rangées, la porte s'ouvre et l'écran de fin affiche votre nombre de coups, votre temps et un **code**. Notez-le : il permet de reprendre plus tard directement au niveau suivant (bouton *Code niveau* du menu).
 
 `[Capture : écran de fin de niveau]`
 
-### 3.5 Scores, paramètres et aide
+### 3.6 Scores, paramètres et aide
 
 - **Scores** : les meilleurs résultats de chaque niveau (moins de coups = mieux).
 - **Paramètres** : volume des sons et de la musique, apparence.

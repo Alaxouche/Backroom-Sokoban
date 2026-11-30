@@ -29,7 +29,7 @@
 
 ## 4. Présentation du jeu
 
-Le Sokoban est un casse-tête : le joueur pousse des caisses, une à la fois et sans jamais les tirer, pour les ranger sur des emplacements prédéfinis, avec le moins de coups possible. Notre version garde ce principe intact et l'habille d'un thème "Backrooms" : couloirs jaunes, néons, pixel art.
+Le Sokoban est un casse-tête : le joueur pousse des caisses, une à la fois et sans jamais les tirer, pour les ranger sur des emplacements prédéfinis, avec le moins de coups possible. Notre version garde ce principe intact et l'habille d'un thème "Backrooms" : couloirs jaunes, néons, pixel art. En bonus, nous prévoyons un affichage fluide en temps réel, des zones sombres explorées avec une lampe torche orientée à la souris, et des smilers, créatures du noir qu'il faut éclairer pour les faire disparaître.
 
 ## 5. Planification
 
@@ -69,6 +69,8 @@ Justifications et commentaires : voir le manuel développeur, partie 2.2.
 - **Respect du principe du Sokoban.** Notre première idée imposait d'atteindre une sortie après avoir rangé les caisses. Le sujet interdit de modifier le principe du jeu : la victoire est revenue à "toutes les caisses rangées", et la sortie est devenue un décor.
 - **Premier diagramme de classes.** Il contenait des informations en double (taille de la grille dans 4 classes, position des cases fixes) et un héritage incorrect (Trou sous-classe de Mur). Les corrections sont détaillées dans `docs/revue-conception.md`.
 - **Annulation.** Choix d'une pile d'états plutôt que d'une pile de coups inverses.
+- **Temps réel et principe du Sokoban.** Nous voulions un déplacement fluide et des créatures qui bougent en continu. Pour ne pas changer le principe du jeu, les règles restent sur la grille (une poussée, un coup) ; seuls l'affichage et les smilers sont continus (`Partie::mettreAJour(dt)`).
+- **Lampe torche.** La souris est en pixels, le modèle en cases : la conversion est faite par la vue, pour que le modèle reste indépendant de Qt.
 
 ## 9. Bilan personnel et bilan de compétences
 

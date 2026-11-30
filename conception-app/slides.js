@@ -53,10 +53,34 @@ window.SLIDES = [
         <ul>
           <li><b>Règles du sujet :</b> pousser une caisse à la fois, jamais tirer, ranger toutes les caisses avec le moins de coups possible.</li>
           <li><b>Thème :</b> pixel art Backrooms, moquette humide, porte EXIT qui s'ouvre quand le niveau est réussi.</li>
-          <li><b>Bonus envisagés :</b> trous à combler, zones sombres éclairées par une lampe, parasite qui erre dans le noir.</li>
+          <li><b>Prévu en bonus :</b> déplacement fluide en temps réel, lampe torche orientée à la souris, smilers qui rôdent dans le noir, trous à combler.</li>
         </ul>
       </div>
-      <div class="colonne-sprites" data-sprites="perso_bas,caisse,cible,caisse_ok,trou,trou_bouche,sortie_ouverte,parasite"></div>`
+      <div class="colonne-sprites" data-sprites="perso_bas,caisse,cible,caisse_ok,trou,trou_bouche,sortie_ouverte,smiler"></div>`
+  },
+  {
+    titre: "Prévu : temps réel, lampe torche et smilers",
+    classe: "deux-colonnes",
+    html: `
+      <div class="carte">
+        <h3>Déplacement fluide en temps réel</h3>
+        <ul>
+          <li>Le personnage <b>glisse</b> d'une case à l'autre ; une touche maintenue enchaîne les pas.</li>
+          <li>Les créatures bougent <b>en continu</b>, même si le joueur ne joue pas.</li>
+          <li>Les <b>règles restent case par case</b> : poussée, compteur de coups, victoire. Le principe du Sokoban ne change pas.</li>
+          <li>Qt : un minuteur toutes les 16 ms appelle <code>Partie::mettreAJour(dt)</code>.</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h3>Lampe torche et smilers</h3>
+        <ul>
+          <li>La <b>lampe</b> suit la souris. Dans le noir, on ne voit que son faisceau.</li>
+          <li>Les <b>smilers</b> ne se déplacent que dans les zones sombres.</li>
+          <li>Dès que le joueur y entre, ils viennent vers lui <b>très lentement</b>.</li>
+          <li>S'ils le touchent : partie perdue. Pointés par la lampe : ils <b>disparaissent</b>.</li>
+        </ul>
+        <div class="frise" data-sprites="perso_droite,smiler,smiler_eclaire"></div>
+      </div>`
   },
   {
     titre: "Ce qui a changé après lecture du sujet",
@@ -76,7 +100,8 @@ window.SLIDES = [
         <h3>Questions pour la MOA</h3>
         <ol>
           <li>Les <b>trous</b> (une caisse de plus, qui disparaît en bouchant le trou) restent-ils dans l'esprit du Sokoban ?</li>
-          <li>Un <b>parasite</b> qui fait perdre la partie est-il acceptable en bonus ?</li>
+          <li>Des <b>smilers</b> qui peuvent faire perdre la partie, et une <b>lampe torche</b> à la souris, sont-ils acceptables en bonus ?</li>
+          <li>Un affichage <b>fluide en temps réel</b> (règles toujours case par case) respecte-t-il le principe du jeu ?</li>
           <li>Les diagrammes en <b>Mermaid</b> conviennent-ils, ou faut-il un outil UML (StarUML...) ?</li>
         </ol>
       </div>`
@@ -108,8 +133,9 @@ window.SLIDES = [
           <li>Temps écoulé</li>
           <li>Code de fin de niveau</li>
           <li>Tableau des scores</li>
-          <li>Éditeur de niveaux</li>
-          <li>Trous - zones sombres - parasite</li>
+          <li>Déplacement fluide en temps réel</li>
+          <li>Zones sombres, lampe torche, smilers</li>
+          <li>Éditeur de niveaux, trous</li>
           <li>Skins, mode infini, sauvegarde en cours de partie</li>
         </ol>
       </div>`
@@ -162,6 +188,7 @@ window.SLIDES = [
         <tr><td>Q9 Victoire ?</td><td>estResolu()</td><td>Toutes les caisses rangées (règle du sujet)</td></tr>
         <tr><td>Q30 Annulation ?</td><td>Pile d'états</td><td>Simple, rien à recalculer</td></tr>
         <tr><td>Q31 Indépendance ?</td><td>Aucun Qt dans le modèle</td><td>Exigence du sujet</td></tr>
+        <tr><td>Q33 Temps réel ?</td><td>mettreAJour(dt)</td><td>Animation et smilers continus, règles sur la grille</td></tr>
       </table>`
   },
   {
@@ -173,12 +200,20 @@ window.SLIDES = [
     html: `<div data-diagramme="sequence-coup"></div>`
   },
   {
+    titre: "Séquence : boucle temps réel (lampe, smilers)",
+    html: `<div data-diagramme="sequence-temps-reel"></div>`
+  },
+  {
     titre: "Séquence : charger un niveau",
     html: `<div data-diagramme="sequence-chargement"></div>`
   },
   {
     titre: "États d'une partie",
     html: `<div data-diagramme="etats-partie"></div>`
+  },
+  {
+    titre: "États d'un smiler",
+    html: `<div data-diagramme="etats-smiler"></div>`
   },
   {
     titre: "Données : niveaux et sauvegardes",
@@ -199,7 +234,46 @@ window.SLIDES = [
           <li><b>Pause :</b> Reprendre, Quitter</li>
           <li><b>Choix du niveau :</b> vignettes numérotées, bouton Précédent</li>
         </ul>
-        <p class="petit">Chaque écran = un widget Qt d'une pile (QStackedWidget).</p>
+        <p class="petit">Chaque écran = un widget Qt d'une pile (QStackedWidget). Version numérisée : slides suivantes.</p>
+      </div>`
+  },
+  {
+    titre: "Maquettes numériques : menus",
+    html: `
+      <div class="ecrans-grille">
+        <div data-ecran="menu"></div>
+        <div data-ecran="niveaux"></div>
+        <div data-ecran="mode"></div>
+        <div data-ecran="code"></div>
+      </div>`
+  },
+  {
+    titre: "Maquette numérique : écran de jeu",
+    html: `<div class="ecran-seul" data-ecran="jeu"></div>
+      <p class="pied">Lampe torche orientée par la souris (viseur) : le smiler pris dans le faisceau pâlit puis disparaît. La porte EXIT reste visible dans le noir.</p>`
+  },
+  {
+    titre: "Maquettes numériques : pause et fin de niveau",
+    html: `
+      <div class="ecrans-grille">
+        <div data-ecran="pause"></div>
+        <div data-ecran="victoire"></div>
+        <div data-ecran="gameover"></div>
+        <div data-ecran="aide"></div>
+      </div>`
+  },
+  {
+    titre: "Contrôles Qt prévus (exemple : menu)",
+    classe: "deux-colonnes",
+    html: `
+      <div class="ecran-seul" data-ecran="menu" data-noms="oui" data-legende="non"></div>
+      <div class="carte">
+        <h3>Pour le manuel développeur</h3>
+        <ul>
+          <li>Chaque contrôle a un <b>nom</b> (btnJouer...), un <b>type Qt</b> (QPushButton...) et un <b>gestionnaire</b> (onJouer()...).</li>
+          <li>Le sujet demande cette liste : "écrans du jeu + liste des contrôles + gestionnaires d'événements".</li>
+          <li>Elle est générée depuis les maquettes (onglet Écrans de l'atelier).</li>
+        </ul>
       </div>`
   },
   {
@@ -213,11 +287,12 @@ window.SLIDES = [
       <div class="carte">
         <h3>Contrôles</h3>
         <ul>
-          <li><b>Flèches</b> ou ZQSD : se déplacer</li>
+          <li><b>Flèches</b> ou ZQSD : se déplacer (maintenir pour avancer en continu)</li>
+          <li><b>Souris</b> : orienter la lampe torche</li>
           <li><b>U</b> ou Ctrl+Z : annuler</li>
           <li><b>R</b> : recommencer</li>
           <li><b>Échap</b> : pause / retour</li>
-          <li>Rappel en bas de l'écran + boutons Annuler, Recommencer, Menu</li>
+          <li>Rappel en bas de l'écran + boutons Annuler, Recommencer, Pause</li>
         </ul>
       </div>
       <div class="carte">
@@ -226,14 +301,14 @@ window.SLIDES = [
           <li>Niveau, coups, poussées, temps, caisses rangées</li>
           <li>Caisse rangée : bande verte</li>
           <li>Coup impossible : secousse + son, compteur inchangé</li>
+          <li>Dans le noir : seul le faisceau de la lampe éclaire</li>
           <li>Niveau réussi : la porte EXIT s'ouvre, puis score et code</li>
-          <li>Plateau agrandi x2 à x4 pour tenir dans la fenêtre</li>
         </ul>
       </div>`
   },
   {
     titre: "Direction artistique",
-    html: `<div data-sprites="sol,mur,cible,trou,trou_bouche,sortie,sortie_ouverte,caisse,caisse_ok,perso_bas,perso_haut,perso_gauche,perso_droite,parasite,monstre,eau_amande" class="galerie-slide"></div>
+    html: `<div data-sprites="sol,mur,cible,trou,trou_bouche,sortie,sortie_ouverte,caisse,caisse_ok,perso_bas,perso_haut,perso_gauche,perso_droite,smiler,smiler_eclaire,eau_amande" class="galerie-slide"></div>
       <p class="pied">Pixel art 16x16, palette "jaune Backrooms". Source : <code>assets/sprites/sprites.js</code>, export PNG pour Qt (QPixmap).</p>`
   },
   {
@@ -242,9 +317,9 @@ window.SLIDES = [
     html: `
       <div data-maquette></div>
       <div>
-        <p>Pour essayer les règles et l'ambiance (ce n'est pas le code du jeu).</p>
+        <p>Pour essayer les règles, le temps réel, la lampe et les smilers (ce n'est pas le code du jeu).</p>
         <pre data-niveau-texte></pre>
-        <p class="petit"># mur - $ caisse - . cible - @ joueur - E porte (décor) - O trou - P parasite (bonus)<br>Colonnes de droite dans le noir.</p>
+        <p class="petit"># mur - $ caisse - . cible - @ joueur - E porte (décor) - O trou - S smiler (bonus)<br>Colonnes de droite dans le noir. La souris oriente la lampe.</p>
         <p class="petit">Cliquez sur le jeu pour jouer, Échap pour revenir aux slides.</p>
       </div>`
   },
