@@ -1,0 +1,232 @@
+// Dossier de conception : décisions pour les 50 questions de Resources/Sokoban_questions_conception.pdf,
+// ajustées au sujet (docs/Projet_UML_C++_2026_2027.pdf).
+// statut : "decide" (imposé par le sujet ou tranché par le binôme), "propose" (à valider par le binôme),
+//          "a-faire" (le binôme doit compléter).
+// liens : identifiants de diagrammes (voir diagrams.js). niveau : petit niveau texte à afficher tel quel.
+// Modifiez les réponses dans l'app (onglet Dossier) ; ce fichier contient les valeurs de départ.
+
+window.DOSSIER_SECTIONS = [
+  { id: 1, titre: "Organisation du groupe et du projet" },
+  { id: 2, titre: "Cahier des charges : besoins et règles" },
+  { id: 3, titre: "Cas d'utilisation et scénarios" },
+  { id: 4, titre: "Diagramme de classes et modèle" },
+  { id: 5, titre: "Architecture et données" },
+  { id: 6, titre: "Interface utilisateur" },
+  { id: 7, titre: "Tests et validation" },
+];
+
+window.DOSSIER_DEFAUT = [
+  // 1. Organisation
+  { n: 1, section: 1, statut: "a-faire",
+    question: "Qui occupe quel rôle (chef de projet, responsable conception, développeur, testeur) et ces rôles changent-ils au cours du projet ?",
+    reponse: "Projet en binôme (imposé par le sujet).\nProposition : [Nom 1] = chef de projet + responsable conception (UML, dossier) ; [Nom 2] = responsable développement (modèle C++, interface Qt). Les deux développent.\nTests croisés : chacun teste le code de l'autre, jamais le sien.\nRôles fixes pendant tout le projet ; on refait le point à chaque réunion avec la MOA." },
+  { n: 2, section: 1, statut: "propose",
+    question: "Quel outil partagé utilisez-vous pour le code (Git, GitHub, GitLab) et quelles règles de branches et de commits adoptez-vous ?",
+    reponse: "Git + GitHub, dépôt https://github.com/Alaxouche/Backroom-Sokoban.\nBranche main toujours compilable ; une branche par fonctionnalité (ex. modele-deplacement, ecran-menu) ; fusion après relecture par l'autre membre.\nCommits courts, au présent : \"ajoute la poussée de caisse\".\nLe rendu final reste le dossier ProjetMonSokoban sur l'ENT (Git ne remplace pas ce rendu)." },
+  { n: 3, section: 1, statut: "propose",
+    question: "Comment découpez-vous le projet en tâches, et comment suivez-vous leur avancement (tableau Kanban, liste partagée) ?",
+    reponse: "Une tâche = une fonctionnalité testable en une séance au plus. Découpage de départ : la liste \"version minimale\" (Q11), puis les bonus.\nSuivi sur un tableau Kanban GitHub Projects (À faire / En cours / À relire / Fini). Le Gantt (diagramme \"Planning\") est mis à jour à chaque réunion MOA.",
+    liens: ["planning"] },
+  { n: 4, section: 1, statut: "propose",
+    question: "Quelles sont les dates des livrables, et quel planning à rebours en déduisez-vous ?",
+    reponse: "Rendu unique (documents + code) : dimanche 21 février 2027, 23h59, dossier ProjetMonSokoban sur l'ENT, bloqué à minuit (retard = 0).\nÀ rebours : 21/02 rendu (viser le 20/02) ; 14/02 gel des fonctionnalités, ensuite seulement tests, corrections et documents ; 31/01 version minimale terminée ; 10/01 modèle + tests unitaires ; 13/12 conception validée par la MOA.\nDates des réunions MOA (séances de TD/TP) et des vacances à reporter dans le Gantt.",
+    liens: ["planning"] },
+  { n: 5, section: 1, statut: "propose",
+    question: "Comment prenez-vous une décision en cas de désaccord dans le groupe ?",
+    reponse: "Chacun donne ses arguments (5 minutes max). En binôme, pas de vote possible : le responsable du domaine tranche (conception -> responsable conception, code -> responsable développement). Si le désaccord touche au sujet ou aux règles, on pose la question à la MOA (M. de Vaulx) en séance. Toute décision est notée dans ce dossier." },
+  { n: 6, section: 1, statut: "decide",
+    question: "Quel langage et quelle bibliothèque graphique utilisez-vous (imposés ou choisis), et pourquoi ?",
+    reponse: "Imposés par le sujet : UML pour la modélisation, C++ pour le code, API Qt pour l'interface graphique.\nNos choix dans ce cadre : Qt Widgets (QMainWindow, QStackedWidget pour les écrans, dessin du plateau dans paintEvent avec QPainter), Qt Multimedia pour les sons et la musique. Le modèle reste en C++ standard (aucune classe Qt) pour être indépendant de l'interface, comme le demande le sujet.",
+    liens: ["architecture"] },
+
+  // 2. Cahier des charges
+  { n: 7, section: 2, statut: "propose",
+    question: "Qui est l'utilisateur visé (débutant, joueur habitué) et qu'attend-il du jeu ?",
+    reponse: "Utilisateur néophyte (le manuel utilisateur lui est destiné, d'après le sujet) jusqu'au joueur habitué.\nIl attend : des règles comprises en une minute (aide intégrée, premiers niveaux très simples), une difficulté qui monte, des parties courtes, et une ambiance originale (thème Backrooms : couloirs jaunes, néons, pixel art)." },
+  { n: 8, section: 2, statut: "decide",
+    question: "Quelles règles exactes implémentez-vous : pousser une seule caisse à la fois, ne jamais tirer, impossibilité de pousser deux caisses alignées ?",
+    reponse: "Règles du sujet, sans les remettre en cause : le personnage se déplace d'une case dans les 4 directions ; il pousse une seule caisse à la fois ; il ne tire jamais ; il ne peut pas pousser une caisse contre un mur ou une autre caisse (donc jamais deux caisses alignées).\nAjouts du thème, en bonus et sans changer le principe (à faire valider par la MOA) : trou (infranchissable ; une caisse poussée dedans le bouche et disparaît) ; parasite qui erre dans les zones sombres (le toucher fait perdre).\nLa sortie est un simple décor : la porte s'ouvre à l'écran quand le niveau est réussi, il n'y a pas à l'atteindre." },
+  { n: 9, section: 2, statut: "decide",
+    question: "Quelle est la condition de victoire précise : toutes les caisses sur des cibles, ou toutes les cibles couvertes ? Que se passe-t-il si leur nombre diffère ?",
+    reponse: "Comme dans le sujet : le niveau est réussi quand toutes les caisses sont rangées sur des cibles (méthode Niveau::estResolu()).\nUn niveau doit avoir autant de caisses que de cibles (+ une caisse par trou si le bonus Trou est utilisé). Sinon, il est refusé au chargement avec un message (Q35).",
+    liens: ["modele", "etats-partie"] },
+  { n: 10, section: 2, statut: "propose",
+    question: "Le jeu détecte-t-il une situation bloquée (caisse coincée dans un coin hors cible) ou laisse-t-il le joueur recommencer de lui-même ?",
+    reponse: "Version minimale : comme le sujet (\"il peut recommencer le niveau\"), pas de détection. Les boutons Annuler et Recommencer sont toujours visibles, avec leurs touches U et R.\nBonus : détecter une caisse coincée dans un coin hors cible et afficher \"Caisse bloquée : R pour recommencer\"." },
+  { n: 11, section: 2, statut: "propose",
+    question: "Quelles fonctionnalités sont obligatoires (version minimale) et lesquelles sont optionnelles (bonus) ?",
+    reponse: "Version minimale (sujet) : application Qt \"MonSokoban\" ; règles du Sokoban ; au moins 2 niveaux en fichiers texte, de difficulté croissante ; compteur de coups (déplacements + poussées) ; niveau suivant quand le niveau est réussi ; recommencer ; menu, aide, paramètres ; thème graphique Backrooms.\nBonus, par ordre de priorité (ceux cités par le sujet en premier) : 1. annuler (tout l'historique) ; 2. temps écoulé ; 3. code de fin de niveau pour reprendre au dernier niveau réussi ; 4. tableau des scores ; 5. éditeur de niveaux ; 6. trous ; 7. zones sombres + lampe ; 8. parasite + Game Over ; 9. skins ; 10. mode infini (génération procédurale) ; 11. sauvegarde en cours de partie, vidéo de fond." },
+  { n: 12, section: 2, statut: "propose",
+    question: "Proposez-vous une annulation de coup ? Sur un seul coup ou sur tout l'historique ?",
+    reponse: "Oui (bonus n°1, très utile et simple) : sur tout l'historique, grâce à une pile d'états.\nOption \"monnaie\" (cahier des charges) : nombre d'annulations limité par niveau. Une annulation ne retire pas le coup du compteur (sinon le score \"moins de coups possible\" n'aurait plus de sens).",
+    liens: ["modele"] },
+  { n: 13, section: 2, statut: "propose",
+    question: "Le jeu compte-t-il les déplacements, les poussées, le temps ? Y a-t-il un score ou un classement ?",
+    reponse: "Compteur de coups (un coup = un déplacement ou une poussée, définition du sujet) + compteur de poussées à part. Temps écoulé (bonus suggéré par le sujet).\nScore d'un niveau = nombre de coups (moins = mieux), départagé par le temps. Classement : 10 meilleurs scores par niveau, avec un nom (bonus)." },
+  { n: 14, section: 2, statut: "propose",
+    question: "Combien de niveaux prévoyez-vous, comment la difficulté progresse-t-elle, et faut-il les débloquer dans l'ordre ?",
+    reponse: "Minimum 2 (cahier des charges), objectif 8 : 2 niveaux d'apprentissage (se déplacer, pousser), 4 niveaux classiques de plus en plus grands avec plus de caisses, 2 niveaux avec les éléments bonus (trous, zones sombres).\nDéblocage dans l'ordre ; le niveau atteint est sauvegardé. Un code affiché à la fin de chaque niveau permet de reprendre directement (suggestion du sujet)." },
+  { n: 15, section: 2, statut: "propose",
+    question: "Le joueur peut-il sauvegarder une partie et la reprendre plus tard ?",
+    reponse: "Version minimale : la progression (dernier niveau réussi) est sauvegardée automatiquement, et le code de niveau permet aussi de reprendre.\nBonus : sauvegarder une partie en cours (positions + compteurs) pour la reprendre au même coup." },
+  { n: 16, section: 2, statut: "propose",
+    question: "Quelles contraintes non fonctionnelles fixez-vous : systèmes visés, réactivité, taille maximale d'un niveau ?",
+    reponse: "Systèmes : ceux des salles de TP (Windows) et nos ordinateurs ; compilation avec Qt Creator.\nRéactivité : réponse visible à une touche en moins de 100 ms.\nTaille maximale d'un niveau : 30 x 20 cases. Fenêtre de 1280 x 720 minimum, redimensionnable.\nRobustesse : aucun plantage, même si un fichier de niveau est absent ou faux." },
+
+  // 3. Cas d'utilisation
+  { n: 17, section: 3, statut: "propose",
+    question: "Quels sont les acteurs du système (joueur, éventuellement créateur de niveaux) ?",
+    reponse: "Joueur : acteur principal. Créateur de niveaux : seulement si l'éditeur (bonus) est fait ; c'est une spécialisation du joueur (il peut aussi jouer).",
+    liens: ["cas-utilisation"] },
+  { n: 18, section: 3, statut: "propose",
+    question: "Quels sont les cas d'utilisation principaux (lancer une partie, choisir un niveau, se déplacer, annuler, recommencer, quitter) ?",
+    reponse: "Lancer une partie (inclut : choisir le mode), choisir un niveau, entrer un code de niveau, se déplacer, pousser une caisse, annuler un coup, recommencer le niveau, mettre en pause, consulter les scores, modifier les paramètres, consulter l'aide, quitter. Bonus : créer / éditer un niveau.",
+    liens: ["cas-utilisation"] },
+  { n: 19, section: 3, statut: "propose",
+    question: "Pour le cas \"se déplacer\", quel est le scénario nominal et quels sont les scénarios alternatifs (mur, caisse bloquée, victoire) ?",
+    reponse: "Scénario nominal :\n1. Le joueur appuie sur une flèche.\n2. Le système vérifie la case visée : elle est libre.\n3. Le personnage avance d'une case, le compteur de coups augmente.\n4. L'écran est mis à jour.\n\nScénarios alternatifs :\n2a. Mur (ou trou non bouché) : rien ne bouge, le compteur ne change pas, retour \"bloqué\" (petite secousse + son).\n2b. Une caisse est devant et la case derrière est libre : la caisse avance aussi (extension \"Pousser une caisse\"), compteurs de coups et de poussées +1.\n2c. Une caisse est devant, mais derrière il y a un mur ou une autre caisse : bloqué, comme 2a.\n2d. (bonus) La caisse est poussée dans un trou : le trou se bouche, la caisse disparaît.\n3a. Toutes les caisses sont sur des cibles : niveau réussi, la porte de sortie s'ouvre, écran de fin (score, code du niveau suivant).\n3b. (bonus) Le joueur touche un parasite : partie perdue, écran Game Over.",
+    liens: ["sequence-coup"] },
+  { n: 20, section: 3, statut: "propose",
+    question: "\"Pousser une caisse\" est-il un cas d'utilisation à part ou une extension de \"se déplacer\" ?",
+    reponse: "Une extension (\"extend\") de \"Se déplacer\" : le joueur ne choisit pas de pousser, il se déplace, et la poussée n'a lieu que si une caisse est devant (condition d'extension).",
+    liens: ["cas-utilisation"] },
+  { n: 21, section: 3, statut: "decide",
+    question: "Quels diagrammes UML ajoutez-vous au diagramme de classes : cas d'utilisation, séquence d'un coup, états d'une partie ?",
+    reponse: "Le manuel développeur demandé par le sujet impose : cas d'utilisation, diagrammes de classes, diagrammes de séquences, et les autres diagrammes utiles.\nNous fournissons : cas d'utilisation ; 2 diagrammes de classes (modèle, architecture Qt) ; 2 diagrammes de séquence (jouer un coup, charger un niveau) ; états d'une partie ; navigation entre écrans (états). Plus le Gantt pour le rapport. Chaque diagramme est accompagné d'une justification et de commentaires (exigence du sujet).",
+    liens: ["modele", "architecture", "cas-utilisation", "sequence-coup", "sequence-chargement", "etats-partie", "navigation", "planning"] },
+
+  // 4. Classes
+  { n: 22, section: 4, statut: "propose",
+    question: "Une caisse est-elle un objet à part entière (classe Caisse) ou un simple attribut d'une case ? Quels avantages et inconvénients pour chaque choix ?",
+    reponse: "Objet à part entière : Caisse hérite d'ObjetMobile.\nAvantages : elle a sa propre position, se déplace avec la même méthode que le personnage, peut disparaître (trou), et la grille ne contient que ce qui ne bouge jamais.\nInconvénient : pour savoir si une case contient une caisse, il faut chercher dans la liste des caisses (méthode privée caisseEn). Avec un attribut de case, ce test serait direct, mais fixe et mobile seraient mélangés et l'annulation plus compliquée.",
+    liens: ["modele"] },
+  { n: 23, section: 4, statut: "propose",
+    question: "Est-ce le joueur qui connaît sa position, ou le plateau qui sait où se trouve le joueur ? Comment éviter de stocker la même information deux fois ?",
+    reponse: "Le joueur (comme chaque objet mobile) connaît sa position. La Map ne stocke que les cases fixes et ne sait pas où sont les objets. Chaque information n'est donc stockée qu'à un seul endroit.",
+    liens: ["modele"] },
+  { n: 24, section: 4, statut: "propose",
+    question: "Quelle classe applique les règles d'un déplacement : Partie, Plateau ou Joueur ? Pourquoi celle-là ?",
+    reponse: "Niveau (méthode deplacerJoueur), car c'est la seule classe qui voit à la fois la Map et tous les objets mobiles. Le Personnage ne connaît pas la map. Partie s'occupe de ce qui entoure le coup : historique, compteurs, victoire.",
+    liens: ["modele", "sequence-coup"] },
+  { n: 25, section: 4, statut: "propose",
+    question: "Représentez-vous les types de cases par héritage (Mur, Sol, Cible héritant de Case) ou par une énumération ? Pourquoi ?",
+    reponse: "Héritage : Case (abstraite) -> Sol, Mur, Cible, Sortie (décor), Trou (bonus). Chaque type répond différemment à estTraversable(), accepteCaisse() et recevoirCaisse() ; ajouter un type (le trou) ne demande pas de modifier Niveau. C'est aussi l'occasion de montrer le polymorphisme attendu dans un projet de POO.\nL'énumération TypeCase sert uniquement à la vue pour choisir l'image à dessiner.",
+    liens: ["modele"] },
+  { n: 26, section: 4, statut: "propose",
+    question: "Comment représentez-vous les superpositions : caisse sur une cible, joueur sur une cible ?",
+    reponse: "Il n'y a pas de vraie superposition dans le modèle : la cible est une case fixe ; la caisse ou le joueur est un objet mobile qui a la même position. \"Caisse sur cible\" est calculé, jamais stocké. Dans les fichiers, on garde les symboles classiques * (caisse sur cible) et + (joueur sur cible).",
+    liens: ["modele"] },
+  { n: 27, section: 4, statut: "propose",
+    question: "Quelles multiplicités mettez-vous entre vos classes, et s'agit-il de compositions, d'agrégations ou de simples associations ?",
+    reponse: "Compositions (la partie possède, détruite avec le tout) : Partie compose 1 Niveau et 1 Historique ; Niveau compose 1 Map, 1 Personnage, 1..* Caisse, 0..* ObjetParasite ; Map compose nbL x nbC Case et 0..* Zone ; TableauScores compose 0..* Score.\nAssociations simples : Map -> 0..* Trou (accès direct à des cases qu'elle possède déjà) ; FenetrePrincipale -> 1 ModeDeJeu (mode courant).\nPas d'agrégation : aucun objet n'est partagé entre plusieurs propriétaires.",
+    liens: ["modele", "architecture"] },
+  { n: 28, section: 4, statut: "propose",
+    question: "Quels attributs sont privés, et quelles méthodes doivent réellement être publiques ?",
+    reponse: "Tous les attributs sont privés, sauf la position d'ObjetMobile (protégée, utilisée par les classes filles) et les structures simples (Position, EtatNiveau, Score).\nPubliques : seulement ce que l'interface appelle (jouer, annuler, recommencer, getters de lecture pour le dessin). Les méthodes internes de Niveau (caisseEn, estOccupe) sont privées.",
+    liens: ["modele"] },
+  { n: 29, section: 4, statut: "propose",
+    question: "Faut-il une classe Niveau distincte du Plateau, pour séparer la configuration de départ de l'état en cours ?",
+    reponse: "Non. La configuration de départ est le fichier texte, lu par ChargeurNiveau. L'état en cours est le Niveau (Map + objets). Pour recommencer, Partie garde une copie de l'état de départ (etatInitial, de type EtatNiveau). Une classe de plus n'apporterait rien.",
+    liens: ["modele", "sequence-chargement"] },
+  { n: 30, section: 4, statut: "propose",
+    question: "Comment stockez-vous l'historique des coups pour permettre l'annulation (pile de coups, copie de l'état) ?",
+    reponse: "Pile de copies de l'état (classe Historique, pile d'EtatNiveau : positions du joueur, des caisses, des parasites et état des trous). Avant chaque coup réussi, Partie empile l'état précédent ; annuler() dépile et restaure.\nPlus simple et plus sûr qu'une pile de coups à \"défaire\" : rien à recalculer, et les déplacements aléatoires des parasites sont gérés aussi. Le coût mémoire est négligeable (quelques positions par coup).",
+    liens: ["modele"] },
+  { n: 31, section: 4, statut: "decide",
+    question: "Votre modèle est-il indépendant de l'affichage, de sorte qu'on puisse changer d'interface sans toucher aux règles ?",
+    reponse: "Oui, c'est demandé par le sujet. Aucune classe du modèle n'utilise Qt (std::string, std::vector, pas de QString). L'interface lit le modèle (getType, getPosition...) et appelle ses méthodes publiques. On pourrait remplacer Qt par une interface console sans changer une ligne du modèle.",
+    liens: ["modele", "architecture"] },
+
+  // 5. Architecture
+  { n: 32, section: 5, statut: "propose",
+    question: "Adoptez-vous une séparation modèle, vue, contrôleur (MVC) ? Quelle classe joue chaque rôle ?",
+    reponse: "Oui.\nModèle (C++ pur) : Partie, Historique, Niveau, Map, Case et ses filles, ObjetMobile et ses filles, ChargeurNiveau, ModeDeJeu, Progression, TableauScores, Parametres.\nVue (Qt) : les écrans (QWidget) et VueJeu, qui dessine le plateau avec QPainter.\nContrôleur : les gestionnaires d'événements Qt (EcranJeu::keyPressEvent, slots onAnnuler, onRecommencer...) et FenetrePrincipale pour passer d'un écran à l'autre.",
+    liens: ["architecture"] },
+  { n: 33, section: 5, statut: "propose",
+    question: "Comment la vue est-elle prévenue d'un changement du modèle (rafraîchissement complet, mécanisme d'observateur) ?",
+    reponse: "Rafraîchissement complet : après chaque action, le contrôleur appelle update() sur l'écran de jeu, qui redessine tout le plateau dans paintEvent. Le minuteur (QTimer) fait de même chaque seconde pour le temps.\nPas d'observateur : le modèle ne change que suite à une action de l'interface, donc l'interface sait toujours quand redessiner. Cela garde le modèle sans aucune dépendance (pas de signaux Qt dans le modèle).",
+    liens: ["sequence-coup"] },
+  { n: 34, section: 5, statut: "propose",
+    question: "Sous quel format stockez-vous les niveaux : fichier texte au format Sokoban courant (# mur, @ joueur, $ caisse, . cible, * caisse sur cible, + joueur sur cible) ou autre format ?",
+    reponse: "Format Sokoban courant, un fichier par niveau (niveaux/niveau01.txt, niveau02.txt...).\nSymboles : # mur, espace sol, . cible, $ caisse, * caisse sur cible, @ joueur, + joueur sur cible, E porte de sortie (décor, dans un mur).\nAjouts bonus : O trou, P parasite, et après la grille des lignes \"ZONE SOMBRE ligne colonne largeur hauteur\".\nPremière ligne : \";\" suivi du nom du niveau.",
+    niveau: "; Le hall\n#######E#\n#   .   #\n# $ @ $ #\n#   .   #\n#########" },
+  { n: 35, section: 5, statut: "propose",
+    question: "Comment vérifiez-vous qu'un fichier de niveau est valide (plateau fermé, un seul joueur, autant de caisses que de cibles) ?",
+    reponse: "ChargeurNiveau::valider() vérifie, dans cet ordre :\n1. le fichier existe et n'est pas vide ;\n2. tous les caractères sont connus ;\n3. taille maximale 30 x 20 ;\n4. exactement un joueur ;\n5. au moins une caisse, et autant de caisses que de cibles (+ trous) ;\n6. plateau fermé : en partant du joueur et en avançant de case en case sans traverser de mur, on ne doit jamais sortir de la grille.\nAu premier problème, il lance une ErreurNiveau avec un message précis (ex. \"niveau03.txt : 2 joueurs trouvés\").",
+    liens: ["sequence-chargement"] },
+  { n: 36, section: 5, statut: "propose",
+    question: "Où et sous quel format enregistrez-vous les sauvegardes et les meilleurs scores ?",
+    reponse: "Fichiers texte dans un dossier sauvegardes/ à côté de l'exécutable :\n- progression.txt : numéro du dernier niveau réussi ;\n- scores.txt : une ligne par score \"niveau;nom;coups;temps\" ;\n- parametres.txt : \"cle=valeur\" (volume, skin).\nBonus : partie.txt pour la partie en cours.\nTexte plutôt que binaire : lisible, facile à déboguer, suffisant pour ces petites données." },
+  { n: 37, section: 5, statut: "propose",
+    question: "Comment gérez-vous les erreurs (fichier absent, niveau invalide) sans faire planter le jeu ?",
+    reponse: "Niveau absent ou invalide : ChargeurNiveau lance une ErreurNiveau ; FenetrePrincipale l'attrape et affiche le message dans une boîte de dialogue (QMessageBox) ; on reste sur l'écran de choix.\nFichier de sauvegarde ou de scores absent ou illisible : on repart de zéro et on le recrée, sans message bloquant.\nImage ou son manquant : une couleur unie remplace l'image, le son est ignoré, un avertissement est écrit dans la console.",
+    liens: ["sequence-chargement"] },
+
+  // 6. Interface
+  { n: 38, section: 6, statut: "decide",
+    question: "Interface console ou graphique ? Sur quels critères faites-vous ce choix ?",
+    reponse: "Graphique : imposé par le sujet (\"application graphique\", API Qt). C'est aussi indispensable pour notre thème (pixel art, lumière, zones sombres)." },
+  { n: 39, section: 6, statut: "propose",
+    question: "Quels écrans prévoyez-vous (menu, choix du niveau, jeu, victoire, options) et comment passe-t-on de l'un à l'autre ?",
+    reponse: "D'après nos maquettes papier (05/11) : menu principal (Jouer, Code niveau, Scores, Paramètres, Aide, Crédits, Quitter), choix du mode, choix du niveau (vignettes + Précédent), jeu, pause (Reprendre, Quitter), fin de niveau (victoire : score + code ; ou Game Over), scores, paramètres, aide.\nChaque écran est un widget d'une QStackedWidget ; les transitions sont décrites dans le diagramme \"Navigation entre écrans\".",
+    liens: ["navigation"] },
+  { n: 40, section: 6, statut: "propose",
+    question: "Quelles touches servent à se déplacer, annuler, recommencer et quitter ? Sont-elles rappelées à l'écran ?",
+    reponse: "Flèches (comme dans le sujet) ou ZQSD : se déplacer. U ou Ctrl+Z : annuler. R : recommencer. Échap : pause, ou retour à l'écran précédent.\nOui : rappel permanent en bas de l'écran de jeu, et boutons cliquables Annuler / Recommencer / Menu (comme dans les exemples du sujet)." },
+  { n: 41, section: 6, statut: "propose",
+    question: "Quelles informations affichez-vous pendant la partie (numéro du niveau, nombre de coups, temps) ?",
+    reponse: "Numéro et nom du niveau, nombre de coups, nombre de poussées, temps écoulé, caisses rangées (ex. 2/4), annulations restantes si elles sont limitées. Bonus : mini-carte en haut à droite (maquette papier)." },
+  { n: 42, section: 6, statut: "propose",
+    question: "Comment rendez-vous visibles les états importants, comme une caisse posée sur une cible ?",
+    reponse: "Caisse sur cible : image différente (bande verte + lueur). Niveau réussi : la porte de sortie s'ouvre, panneau EXIT allumé. Trou bouché : caisse enfoncée dans le sol. Zones sombres : on ne voit qu'autour de la lampe du personnage. Images : voir l'onglet Sprites." },
+  { n: 43, section: 6, statut: "propose",
+    question: "Quel retour donnez-vous lorsqu'un coup est impossible : aucun, un son, un message ?",
+    reponse: "Petite secousse du plateau + son sourd ; le compteur ne bouge pas. Pas de message texte, pour ne pas gêner le jeu. Le son se coupe dans les paramètres." },
+  { n: 44, section: 6, statut: "propose",
+    question: "Comment l'affichage s'adapte-t-il à des niveaux de tailles différentes ?",
+    reponse: "Images de 16 x 16 pixels agrandies par un facteur entier (x 2 à x 4), choisi pour que tout le niveau tienne dans la fenêtre, et centrées. Pixels nets (pas de lissage). Recalculé quand la fenêtre change de taille. Comme un niveau fait au plus 30 x 20 cases, tout est toujours visible : pas de défilement." },
+  { n: 45, section: 6, statut: "a-faire",
+    question: "Avez-vous réalisé une maquette avant de coder, et l'avez-vous montrée à quelqu'un extérieur au groupe ?",
+    reponse: "Oui : maquettes papier (05/11 : menu, choix de niveau, pause, écran de jeu avec zones éclairées) et maquette jouable dans l'atelier de conception.\nÀ faire : la montrer à une personne extérieure au binôme, puis à la MOA lors d'une séance, et noter leurs remarques ici." },
+
+  // 7. Tests
+  { n: 46, section: 7, statut: "propose",
+    question: "Quels tests unitaires écrivez-vous pour les règles de déplacement (mur, caisse contre un mur, deux caisses alignées, bord du plateau) ?",
+    reponse: "Tests du modèle seul (sans Qt), un par règle :\nT1 mur : le joueur ne bouge pas, compteur inchangé.\nT2 bord du plateau : déplacement refusé.\nT3 caisse contre un mur : rien ne bouge.\nT4 deux caisses alignées : rien ne bouge.\nT5 poussée simple : caisse et joueur avancent, coups +1, poussées +1.\nT6 caisse sur cible : estResolu() vrai seulement quand toutes y sont.\nT7 annuler : état précédent restauré ; pile vide -> refusé.\nT8 recommencer : état de départ et compteurs à zéro.\nT9 victoire unique (Q48).\nT10 niveaux invalides refusés (Q35).\nBonus : T11 trou, T12 parasite." },
+  { n: 47, section: 7, statut: "propose",
+    question: "Quels petits niveaux de test construisez-vous pour vérifier chaque règle une par une ?",
+    reponse: "Un mini-niveau par test, dans tests/niveaux/ (exemples ci-dessous, dans l'ordre T1, T3, T4, T5) :",
+    niveau: "T1 mur :            T3 caisse/mur :     T4 deux caisses :      T5 poussée :\n#####               #####               #######                #####\n#@#.#               #@$##               #@$$ .#                #@$.#\n# $ #               #  .#               #    .#                #####\n#####               #####               #######" },
+  { n: 48, section: 7, statut: "propose",
+    question: "Comment vérifiez-vous que la victoire est détectée au bon moment, et une seule fois ?",
+    reponse: "Au bon moment : niveau à 2 caisses ; après avoir rangé la 1re, l'état est toujours EN_COURS ; après la 2e, il passe à GAGNEE.\nUne seule fois : une fois GAGNEE, jouer() et annuler() renvoient false, le score n'est enregistré qu'une fois et l'écran de fin ne s'ouvre qu'une fois.",
+    liens: ["etats-partie"] },
+  { n: 49, section: 7, statut: "propose",
+    question: "Qui teste, et à quels moments du projet ?",
+    reponse: "Tests unitaires : écrits par celui qui code la classe, relancés avant chaque fusion dans main.\nTests à la main : faits par l'autre membre du binôme à chaque nouvelle fonctionnalité.\nAvant le rendu (semaine du 14/02) : tous les niveaux joués jusqu'au bout, et test par une personne extérieure en suivant le manuel utilisateur." },
+  { n: 50, section: 7, statut: "propose",
+    question: "Quels critères permettront de dire que le projet est terminé ?",
+    reponse: "1. Toute la version minimale fonctionne.\n2. Tous les tests passent.\n3. Tous les niveaux se finissent.\n4. Aucun plantage, même avec un fichier absent ou invalide.\n5. Les 3 documents demandés par le sujet sont rédigés : manuel utilisateur avec captures, manuel développeur avec diagrammes justifiés, rapport avec Gantt.\n6. Les diagrammes correspondent au code final.\n7. Tout est déposé dans ProjetMonSokoban sur l'ENT avant le dimanche 21/02/2027, 23h59." },
+];
+
+// Génère le dossier en Markdown (utilisé par l'app et pour docs/dossier-conception.md).
+window.dossierEnMarkdown = function (questions, sections, titresDiagrammes) {
+  const libelle = { decide: "décidé", propose: "proposé, à valider", "a-faire": "à compléter" };
+  const compte = (s) => questions.filter((q) => q.statut === s).length;
+  let md = "# MonSokoban : dossier de conception\n\n";
+  md += "Décisions du binôme pour les 50 questions de conception (`Resources/Sokoban_questions_conception.pdf`), dans le cadre du sujet (`docs/Projet_UML_C++_2026_2027.pdf`).\n\n";
+  md += `Avancement : ${compte("decide")} décidées, ${compte("propose")} proposées (à valider), ${compte("a-faire")} à compléter.\n`;
+  for (const s of sections) {
+    md += `\n## ${s.id}. ${s.titre}\n`;
+    for (const q of questions.filter((x) => x.section === s.id)) {
+      md += `\n### Q${q.n}. ${q.question}\n\n`;
+      md += `*Statut : ${libelle[q.statut] || q.statut}*\n\n`;
+      md += q.reponse.trim().split("\n").map((l) => l).join("  \n") + "\n";
+      if (q.niveau) md += "\n```\n" + q.niveau + "\n```\n";
+      if (q.liens && q.liens.length) {
+        md += "\nDiagrammes : " + q.liens.map((id) => titresDiagrammes[id] || id).join(", ") + ".\n";
+      }
+    }
+  }
+  return md;
+};

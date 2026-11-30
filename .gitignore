@@ -1,0 +1,57 @@
+# Compilation Qt / C++
+build/
+build-*/
+debug/
+release/
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.pdb
+*.ilk
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.moc
+Makefile
+Makefile.Debug
+Makefile.Release
+.qmake.stash
+.qmake.cache
+object_script.*
+
+# Qt Creator / CMake
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user*
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
+# Sauvegardes du jeu (créées à l'exécution)
+sauvegardes/
+
+# Python
+__pycache__/
+*.pyc
+
+# Éditeurs
+.vscode/
+.vs/
+.idea/
+*.swp
+*~
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fichiers temporaires Office
+~$*

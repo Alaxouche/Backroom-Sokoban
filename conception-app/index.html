@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MonSokoban - Atelier conception</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <div class="logo">
+      <canvas id="logo-sprite" width="16" height="16"></canvas>
+      <div>
+        <div class="logo-titre">MONSOKOBAN</div>
+        <div class="logo-sous">backroom edition - conception</div>
+      </div>
+    </div>
+    <nav class="onglets" role="tablist">
+      <button class="onglet actif" data-vue="dossier" role="tab">Dossier (50 questions)</button>
+      <button class="onglet" data-vue="diagrammes" role="tab">Diagrammes UML</button>
+      <button class="onglet" data-vue="sprites" role="tab">Sprites</button>
+      <button class="onglet" data-vue="maquette" role="tab">Maquette</button>
+    </nav>
+    <button id="btn-presenter" class="btn btn-principal" title="Raccourci : P">Présenter</button>
+  </header>
+
+  <main>
+    <!-- Dossier -->
+    <section id="vue-dossier" class="vue actif">
+      <aside class="liste dossier-nav">
+        <div id="dossier-global"></div>
+        <nav id="dossier-sections"></nav>
+        <div id="dossier-filtres" class="filtres">
+          <button class="btn btn-mini actif" data-filtre="tous">Toutes</button>
+          <button class="btn btn-mini" data-filtre="a-faire">À compléter</button>
+          <button class="btn btn-mini" data-filtre="propose">Proposées</button>
+          <button class="btn btn-mini" data-filtre="decide">Décidées</button>
+        </div>
+        <div class="liste-pied">
+          <button id="btn-dossier-md" class="btn btn-large">Exporter le dossier (.md)</button>
+          <p class="aide">Décisions pour les 50 questions de conception, ajustées au sujet (C++, Qt, binôme, rendu le 21/02/2027).
+            "Proposé" = à valider par le binôme. Les réponses modifiées sont gardées dans ce navigateur et incluses dans "Exporter le projet".</p>
+        </div>
+      </aside>
+      <div id="dossier-contenu" class="dossier-contenu"></div>
+    </section>
+
+    <!-- Diagrammes -->
+    <section id="vue-diagrammes" class="vue">
+      <aside class="liste">
+        <button id="btn-nouveau" class="btn btn-large">Nouveau diagramme</button>
+        <div id="liste-diagrammes"></div>
+        <div class="liste-pied">
+          <button id="btn-exporter-projet" class="btn btn-large">Exporter le projet (.json)</button>
+          <label class="btn btn-large">Importer un projet...<input id="input-importer" type="file" accept=".json,application/json" hidden></label>
+          <p class="aide">Vos modifications sont gardées dans ce navigateur. Exportez le .json pour les partager au groupe (ou le mettre sur Git).</p>
+        </div>
+      </aside>
+
+      <div class="editeur">
+        <div class="editeur-entete">
+          <div class="titres">
+            <input id="titre-diagramme" class="titre-input" aria-label="Titre du diagramme">
+            <p id="desc-diagramme" class="desc"></p>
+          </div>
+          <div class="actions">
+            <button id="btn-copier" class="btn">Copier le code</button>
+            <button id="btn-reinit" class="btn">Réinitialiser</button>
+            <button id="btn-supprimer" class="btn btn-danger">Supprimer</button>
+          </div>
+        </div>
+
+        <div class="editeur-corps">
+          <div class="panneau-code">
+            <div class="panneau-titre">
+              Code Mermaid
+              <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noopener">aide syntaxe</a>
+            </div>
+            <textarea id="code" spellcheck="false" autocomplete="off" aria-label="Code du diagramme"></textarea>
+            <div id="erreur" class="erreur" hidden></div>
+          </div>
+          <div class="panneau-apercu">
+            <div class="panneau-titre">
+              Aperçu
+              <div class="outils">
+                <button class="btn btn-mini" data-zoom="-">-</button>
+                <span id="zoom-valeur">100 %</span>
+                <button class="btn btn-mini" data-zoom="+">+</button>
+                <button class="btn btn-mini" data-zoom="ajuster">Ajuster</button>
+                <span class="sep"></span>
+                <button id="btn-svg" class="btn btn-mini">SVG</button>
+                <button id="btn-png" class="btn btn-mini">PNG</button>
+              </div>
+            </div>
+            <div id="apercu" class="papier"></div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <label for="notes">Notes / points à revoir</label>
+          <textarea id="notes" rows="2"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sprites -->
+    <section id="vue-sprites" class="vue">
+      <div class="intro">
+        <h2>Sprites pixel art 16x16</h2>
+        <p>Source unique : <code>assets/sprites/sprites.js</code> (une lettre = une couleur de la palette).
+           Pour régénérer les PNG du jeu : <code>python tools/export_sprites.py</code>.
+           Ici vous pouvez aussi télécharger chaque image à la taille voulue.</p>
+        <label class="case"><input type="checkbox" id="chk-apercu" checked> Afficher sur fond de sol</label>
+      </div>
+      <div id="palette"></div>
+      <div id="galerie"></div>
+    </section>
+
+    <!-- Maquette -->
+    <section id="vue-maquette" class="vue">
+      <div class="maquette-page">
+        <div id="maquette-zone"></div>
+        <div class="explication">
+          <h2>Maquette jouable</h2>
+          <p>Maquette interactive (question 45) pour essayer les règles et l'ambiance avec la MOA. Ce n'est pas le code du jeu, qui sera écrit en C++ / Qt.</p>
+          <ul>
+            <li>Règle du sujet : le niveau est réussi quand toutes les caisses sont rangées sur les cibles. La porte de sortie s'ouvre alors (décor).</li>
+            <li>Bonus montrés : trou à combler (4 caisses = 3 cibles + 1 trou), zone sombre éclairée par la lampe, parasite qui bouge tous les 2 coups dans le noir.</li>
+          </ul>
+          <pre id="maquette-texte"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Présentation -->
+  <div id="presentation" hidden>
+    <div class="scene"><div class="slide" id="slide"></div></div>
+    <div class="pres-controles">
+      <button class="btn btn-mini" id="pres-prec" aria-label="Slide précédente">Préc.</button>
+      <span id="pres-num">1 / 1</span>
+      <button class="btn btn-mini" id="pres-suiv" aria-label="Slide suivante">Suiv.</button>
+      <button class="btn btn-mini" id="pres-plein" title="Plein écran (F)">Plein écran</button>
+      <button class="btn btn-mini" id="pres-fermer" title="Quitter (Échap)">Fermer</button>
+    </div>
+    <div class="progression"><div id="pres-barre"></div></div>
+  </div>
+  <div id="zoom" hidden></div>
+  <div id="toast" role="status"></div>
+
+  <script src="../assets/sprites/sprites.js"></script>
+  <script src="vendor/mermaid.min.js"></script>
+  <script src="diagrams.js"></script>
+  <script src="dossier.js"></script>
+  <script src="slides.js"></script>
+  <script src="pixel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
