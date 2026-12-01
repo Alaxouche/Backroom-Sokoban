@@ -119,9 +119,81 @@ ObjetMobile <|-- Perso
 ObjetMobile <|-- ObjetParasite`
   },
   {
+    id: "classes-analyse",
+    groupe: "Version corrigée (proposition)",
+    titre: "Classes - analyse",
+    description: "Classes du domaine, attributs seulement (comme le diagramme de classes d'analyse du Démineur).",
+    notes: "",
+    code: `classDiagram
+direction TB
+
+class Partie {
+  -nbCoups : int
+  -nbPoussees : int
+  -gagnee : bool
+  -perdue : bool
+}
+class Niveau {
+  -numero : int
+  -nom : string
+  -/ nbCaissesRangees : int
+}
+class Map {
+  -nbL : int
+  -nbC : int
+}
+class Case {
+  <<abstract>>
+  -i : int
+  -j : int
+}
+class Sol
+class Mur
+class Cible
+class Trou {
+  -bouche : bool
+}
+class Sortie
+class Zone {
+  -sombre : bool
+}
+class ObjetMobile {
+  <<abstract>>
+  -i : int
+  -j : int
+}
+class Personnage {
+  -direction : int
+}
+class Caisse
+class Smiler {
+  -vivant : bool
+}
+class Lampe {
+  -angle : float
+  -portee : float
+}
+
+Partie "0..1" --> "1" Niveau : Utilise
+Niveau "1" *-- "1" Map : Contient
+Map "1" *-- "nbL x nbC" Case : Cases
+Map "1" *-- "0..*" Zone : Zones
+Niveau "1" *-- "1..*" ObjetMobile : Mobiles
+Personnage "1" *-- "1" Lampe : Porte
+
+Case <|-- Sol
+Case <|-- Mur
+Case <|-- Cible
+Case <|-- Trou
+Case <|-- Sortie
+ObjetMobile <|-- Personnage
+ObjetMobile <|-- Caisse
+ObjetMobile <|-- Smiler`
+  },
+  {
     id: "modele",
     groupe: "Version corrigée (proposition)",
-    titre: "Classes - modèle du jeu",
+    titre: "Classes - technique",
     description: "Cœur du jeu en C++, sans interface ni HUD. Les grilles sont des matrices de pointeurs (***). Types simples uniquement : int, float, bool, char, string.",
     notes: "",
     code: `classDiagram
@@ -290,32 +362,65 @@ ObjetMobile <|-- Smiler`
     id: "cas-utilisation",
     groupe: "Autres diagrammes",
     titre: "Cas d'utilisation",
-    description: "Ce que le joueur fait pendant une partie (sans les menus).",
+    description: "Même structure que l'étude de cas du Démineur : un cas principal, des cas <<secondaire>> et <<support>> qui l'étendent.",
     notes: "",
     code: `flowchart LR
   joueur(["Joueur"])
 
   subgraph sys["MonSokoban"]
     direction TB
-    uc1([Jouer un niveau])
-    uc2([Charger le niveau])
-    uc3([Se déplacer])
-    uc4([Pousser une caisse])
-    uc5([Vérifier si le niveau est résolu])
-    uc6([Recommencer le niveau])
-    uc7([Orienter la lampe torche])
-    uc8([Faire disparaître un smiler])
+    uc2(["#lt;#lt;secondaire#gt;#gt;<br>Choisir un niveau"])
+    uc1([Jouer une partie de MonSokoban])
+    uc4([Recommencer le niveau])
+    uc5([Orienter la lampe torche])
+    uc3(["#lt;#lt;support#gt;#gt;<br>Consulter l'aide"])
   end
 
   joueur --- uc1
+  joueur --- uc2
   joueur --- uc3
-  joueur --- uc6
-  joueur --- uc7
+  joueur --- uc4
+  joueur --- uc5
 
-  uc1 -.->|include| uc2
-  uc4 -.->|extend| uc3
-  uc4 -.->|include| uc5
-  uc8 -.->|extend| uc7`
+  uc2 -.->|extend| uc1
+  uc3 -.->|extend| uc1
+  uc4 -.->|extend| uc1
+  uc5 -.->|extend| uc1`
+  },
+  {
+    id: "sequence-partie",
+    groupe: "Autres diagrammes",
+    titre: "Séquence - jouer une partie",
+    description: "Vue d'ensemble : le joueur et le système MonSokoban, boucle de partie jusqu'à la victoire ou la défaite.",
+    notes: "",
+    code: `sequenceDiagram
+  actor J as :Joueur
+  participant S as :MonSokoban
+
+  J->>S: Partie(fichierNiveau)
+  loop partie
+    alt touché par un smiler
+      break perdu
+        J->>S: jouer(d)
+        S-->>J: Perdu !
+      end
+    else toutes les caisses rangées
+      break gagné
+        J->>S: jouer(d)
+        S-->>J: Gagné !
+      end
+    else sinon
+      alt se déplacer
+        J->>S: jouer(d)
+        S-->>J: affiche la nouvelle position
+      else orienter la lampe
+        J->>S: viserLampe(x, y)
+      else recommencer
+        J->>S: recommencer()
+        S-->>J: affiche le niveau de départ
+      end
+    end
+  end`
   },
   {
     id: "sequence-coup",
@@ -325,9 +430,9 @@ ObjetMobile <|-- Smiler`
     notes: "",
     code: `sequenceDiagram
   actor J as Joueur
-  participant P as Partie
-  participant N as Niveau
-  participant M as Map
+  participant P as :Partie
+  participant N as :Niveau
+  participant M as :Map
 
   J->>P: jouer(d)
   P->>N: deplacerJoueur(d)
@@ -372,10 +477,10 @@ ObjetMobile <|-- Smiler`
     notes: "",
     code: `sequenceDiagram
   actor J as Joueur
-  participant P as Partie
-  participant N as Niveau
-  participant L as Lampe
-  participant S as Smiler
+  participant P as :Partie
+  participant N as :Niveau
+  participant L as :Lampe
+  participant S as :Smiler
 
   J->>P: viserLampe(x, y)
   P->>N: orienterLampe(x, y)
@@ -409,9 +514,9 @@ ObjetMobile <|-- Smiler`
     notes: "",
     code: `sequenceDiagram
   actor J as Joueur
-  participant P as Partie
-  participant N as Niveau
-  participant M as Map
+  participant P as :Partie
+  participant N as :Niveau
+  participant M as :Map
 
   J->>P: Partie(fichierNiveau)
   P->>N: Niveau(fichierNiveau)

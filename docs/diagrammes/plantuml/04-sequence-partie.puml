@@ -1,0 +1,32 @@
+@startuml
+title Séquence : jouer une partie
+skinparam shadowing false
+
+actor ":Joueur" as J
+  participant ":MonSokoban" as S
+
+  J->S : Partie(fichierNiveau)
+  loop partie
+    alt touché par un smiler
+      break perdu
+        J->S : jouer(d)
+        S-->J : Perdu !
+      end
+    else toutes les caisses rangées
+      break gagné
+        J->S : jouer(d)
+        S-->J : Gagné !
+      end
+    else sinon
+      alt se déplacer
+        J->S : jouer(d)
+        S-->J : affiche la nouvelle position
+      else orienter la lampe
+        J->S : viserLampe(x, y)
+      else recommencer
+        J->S : recommencer()
+        S-->J : affiche le niveau de départ
+      end
+    end
+  end
+@enduml

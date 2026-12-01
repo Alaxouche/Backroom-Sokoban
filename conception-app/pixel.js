@@ -98,6 +98,19 @@
   const TP = T * E;        // taille d'une case dans le canvas
 
   const DIRS = { haut: [-1, 0], bas: [1, 0], gauche: [0, -1], droite: [0, 1] };
+
+  // Valeur pseudo-aléatoire fixe par case : les variantes ne changent pas d'une image à l'autre.
+  function hacher(l, c) {
+    let h = (l * 73856093) ^ (c * 19349663);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  const SOLS = ["sol", "sol_m", "sol_2", "sol_2_m", "sol_3", "sol_3_m", "sol_4"];
+  function varianteSol(l, c) {
+    const h = hacher(l, c);
+    if (h % 19 === 0) return "sol_tache";
+    return SOLS[(h >>> 5) % SOLS.length];
+  }
   const TOUCHES = {
     ArrowUp: "haut", ArrowDown: "bas", ArrowLeft: "gauche", ArrowRight: "droite",
     z: "haut", s: "bas", q: "gauche", d: "droite", w: "haut", a: "gauche",
@@ -415,16 +428,48 @@
     }
 
     // --- rendu ---
+    // Le bord du niveau et la porte comptent comme des murs pour l'orientation.
+    estMur(l, c) {
+      if (l < 0 || c < 0 || l >= this.hauteur || c >= this.largeur) return true;
+      const t = this.fixe[l][c];
+      return t === "mur" || t === "sortie";
+    }
+
+    // Tuile de mur choisie selon les 4 voisins, puis coins intérieurs et décor éventuel.
+    tuilesMur(l, c) {
+      const m = (dl, dc) => this.estMur(l + dl, c + dc);
+      const n = m(-1, 0), e = m(0, 1), s = m(1, 0), o = m(0, -1);
+      const noms = ["mur_" + [n, e, s, o].map((b) => (b ? 1 : 0)).join("")];
+      if (n && o && !m(-1, -1)) noms.push("mur_coin_no");
+      if (n && e && !m(-1, 1)) noms.push("mur_coin_ne");
+      if (s && o && !m(1, -1)) noms.push("mur_coin_so");
+      if (s && e && !m(1, 1)) noms.push("mur_coin_se");
+      if (!s) {
+        const h = hacher(l, c) % 13;
+        const deco = ["mur_deco_tache", "mur_deco_fissure", "mur_deco_dechire", "mur_deco_prise"][h];
+        if (deco) noms.push(deco);
+      }
+      return noms;
+    }
+
     dessiner(temps) {
       const ctx = this.ctx, e = this.etat;
       ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       for (let l = 0; l < this.hauteur; l++) {
         for (let c = 0; c < this.largeur; c++) {
+          const x = c * TP, y = l * TP;
           let t = this.fixe[l][c];
+          if (t === "mur") {
+            for (const nom of this.tuilesMur(l, c)) ctx.drawImage(sprite(nom), x, y, TP, TP);
+            continue;
+          }
           if (t === "trou" && e.bouches.includes(cle(l, c))) t = "trou_bouche";
           if (t === "sortie" && this.sortieOuverte()) t = "sortie_ouverte";
-          if (t === "sol" && (l * 7 + c * 3) % 11 === 0) t = "sol_tache";
-          ctx.drawImage(sprite(t), c * TP, l * TP, TP, TP);
+          if (t === "sol") t = varianteSol(l, c);
+          ctx.drawImage(sprite(t), x, y, TP, TP);
+          if (t !== "sortie" && t !== "sortie_ouverte" && this.estMur(l - 1, c)) {
+            ctx.drawImage(sprite("ombre_mur"), x, y, TP, TP);
+          }
         }
       }
       const poser = (nom, x, y, alpha = 1) => {

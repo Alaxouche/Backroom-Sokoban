@@ -1,0 +1,67 @@
+@startuml
+title MonSokoban : classes d'analyse
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Partie {
+  -nbCoups : int
+  -nbPoussees : int
+  -gagnee : bool
+  -perdue : bool
+}
+class Niveau {
+  -numero : int
+  -nom : string
+  -/ nbCaissesRangees : int
+}
+class Map {
+  -nbL : int
+  -nbC : int
+}
+abstract class Case {
+  -i : int
+  -j : int
+}
+class Sol
+class Mur
+class Cible
+class Trou {
+  -bouche : bool
+}
+class Sortie
+class Zone {
+  -sombre : bool
+}
+abstract class ObjetMobile {
+  -i : int
+  -j : int
+}
+class Personnage {
+  -direction : int
+}
+class Caisse
+class Smiler {
+  -vivant : bool
+}
+class Lampe {
+  -angle : float
+  -portee : float
+}
+
+Partie "0..1" --> "1" Niveau : Utilise
+Niveau "1" *-- "1" Map : Contient
+Map "1" *-- "nbL x nbC" Case : Cases
+Map "1" *-- "0..*" Zone : Zones
+Niveau "1" *-- "1..*" ObjetMobile : Mobiles
+Personnage "1" *-- "1" Lampe : Porte
+
+Case <|-- Sol
+Case <|-- Mur
+Case <|-- Cible
+Case <|-- Trou
+Case <|-- Sortie
+ObjetMobile <|-- Personnage
+ObjetMobile <|-- Caisse
+ObjetMobile <|-- Smiler
+@enduml

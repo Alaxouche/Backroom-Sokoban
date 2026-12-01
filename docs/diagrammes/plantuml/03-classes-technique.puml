@@ -1,5 +1,5 @@
 @startuml
-title MonSokoban : classes du modèle
+title MonSokoban : classes technique
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 hide empty members

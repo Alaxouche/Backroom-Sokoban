@@ -172,7 +172,11 @@ window.SLIDES = [
       </ul></div>`
   },
   {
-    titre: "Modèle du jeu (C++ pur)",
+    titre: "Diagramme de classes d'analyse",
+    html: `<div data-diagramme="classes-analyse"></div>`
+  },
+  {
+    titre: "Diagramme de classes technique",
     html: `<div data-diagramme="modele"></div>`
   },
   {
@@ -189,6 +193,10 @@ window.SLIDES = [
         <tr><td>Q31 Indépendance ?</td><td>Aucun Qt dans le modèle</td><td>Exigence du sujet</td></tr>
         <tr><td>Q33 Temps réel ?</td><td>mettreAJour(dt)</td><td>Animation et smilers continus, règles sur la grille</td></tr>
       </table>`
+  },
+  {
+    titre: "Séquence : jouer une partie",
+    html: `<div data-diagramme="sequence-partie"></div>`
   },
   {
     titre: "Séquence : jouer un coup",

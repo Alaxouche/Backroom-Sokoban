@@ -2,10 +2,10 @@
 title Séquence : jouer un coup
 skinparam shadowing false
 
-actor Joueur as J
-  participant Partie as P
-  participant Niveau as N
-  participant Map as M
+actor "Joueur" as J
+  participant ":Partie" as P
+  participant ":Niveau" as N
+  participant ":Map" as M
 
   J->P : jouer(d)
   P->N : deplacerJoueur(d)

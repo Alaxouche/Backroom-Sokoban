@@ -2,10 +2,10 @@
 title Séquence : charger un niveau
 skinparam shadowing false
 
-actor Joueur as J
-  participant Partie as P
-  participant Niveau as N
-  participant Map as M
+actor "Joueur" as J
+  participant ":Partie" as P
+  participant ":Niveau" as N
+  participant ":Map" as M
 
   J->P : Partie(fichierNiveau)
   P->N : Niveau(fichierNiveau)

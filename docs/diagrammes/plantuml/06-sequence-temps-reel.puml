@@ -2,11 +2,11 @@
 title Séquence : boucle temps réel
 skinparam shadowing false
 
-actor Joueur as J
-  participant Partie as P
-  participant Niveau as N
-  participant Lampe as L
-  participant Smiler as S
+actor "Joueur" as J
+  participant ":Partie" as P
+  participant ":Niveau" as N
+  participant ":Lampe" as L
+  participant ":Smiler" as S
 
   J->P : viserLampe(x, y)
   P->N : orienterLampe(x, y)
