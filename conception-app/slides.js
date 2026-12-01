@@ -168,7 +168,7 @@ window.SLIDES = [
         <li><b>4 méthodes Deplacer...()</b> -> une seule <code>deplacerJoueur(Direction)</code>.</li>
         <li><b><code>bool OK</code> dans Cible</b> -> calculé, pour éviter les incohérences.</li>
         <li><b>Musique et affichage</b> sortis du modèle (indépendance vis-à-vis de Qt).</li>
-        <li><b>Ajouts :</b> Partie, Historique (annulation), Position, Direction, types, visibilités, multiplicités.</li>
+        <li><b>Ajouts :</b> Partie, matrices de pointeurs (***), visibilités, multiplicités.</li>
       </ul></div>`
   },
   {
@@ -186,14 +186,9 @@ window.SLIDES = [
         <tr><td>Q24 Qui applique les règles ?</td><td>Niveau</td><td>Seule classe qui voit la map ET les objets</td></tr>
         <tr><td>Q25 Types de cases ?</td><td>Héritage de Case</td><td>Comportements différents, polymorphisme</td></tr>
         <tr><td>Q9 Victoire ?</td><td>estResolu()</td><td>Toutes les caisses rangées (règle du sujet)</td></tr>
-        <tr><td>Q30 Annulation ?</td><td>Pile d'états</td><td>Simple, rien à recalculer</td></tr>
         <tr><td>Q31 Indépendance ?</td><td>Aucun Qt dans le modèle</td><td>Exigence du sujet</td></tr>
         <tr><td>Q33 Temps réel ?</td><td>mettreAJour(dt)</td><td>Animation et smilers continus, règles sur la grille</td></tr>
       </table>`
-  },
-  {
-    titre: "Architecture Qt (MVC)",
-    html: `<div data-diagramme="architecture"></div>`
   },
   {
     titre: "Séquence : jouer un coup",
@@ -275,10 +270,6 @@ window.SLIDES = [
           <li>Elle est générée depuis les maquettes (onglet Écrans de l'atelier).</li>
         </ul>
       </div>`
-  },
-  {
-    titre: "Navigation entre écrans",
-    html: `<div data-diagramme="navigation"></div>`
   },
   {
     titre: "Interface en jeu",

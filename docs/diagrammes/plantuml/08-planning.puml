@@ -1,0 +1,28 @@
+@startgantt
+title Planning MonSokoban (binôme)
+Project starts 2026-11-05
+printscale weekly
+
+-- Conception --
+[Cahier des charges, maquettes papier] as [C1] starts 2026-11-05 and ends 2026-11-18
+[C1] is 100% completed
+[Diagrammes UML, dossier, maquettes numériques] as [C2] starts 2026-11-18 and ends 2026-12-13
+[Validation par la MOA] happens 2026-12-13
+
+-- Développement C++ / Qt --
+[Modèle et tests unitaires] starts 2026-12-14 and ends 2027-01-10
+[Niveaux (fichiers texte)] starts 2027-01-04 and ends 2027-01-24
+[Interface Qt (écrans, dessin, contrôles)] starts 2027-01-04 and ends 2027-01-31
+[Version minimale terminée] happens 2027-01-31
+[Temps réel fluide, lampe, smilers] starts 2027-01-25 and ends 2027-02-10
+[Bonus (temps, codes, scores)] starts 2027-02-01 and ends 2027-02-14
+[Gel des fonctionnalités] happens 2027-02-14
+
+-- Tests et documents --
+[Tests et corrections] starts 2027-02-08 and ends 2027-02-19
+[Manuel développeur] starts 2027-01-25 and ends 2027-02-19
+[Manuel utilisateur (captures)] starts 2027-02-08 and ends 2027-02-19
+[Rapport de projet] starts 2027-02-08 and ends 2027-02-21
+[Rendu ENT 23h59] as [R] happens 2027-02-21
+[R] is colored in Red
+@endgantt

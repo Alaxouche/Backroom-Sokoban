@@ -1,0 +1,28 @@
+@startuml
+title MonSokoban : cas d'utilisation
+left to right direction
+skinparam shadowing false
+
+actor Joueur
+
+rectangle "MonSokoban" {
+  usecase "Jouer un niveau" as UC1
+  usecase "Charger le niveau" as UC2
+  usecase "Se déplacer" as UC3
+  usecase "Pousser une caisse" as UC4
+  usecase "Vérifier si le niveau\nest résolu" as UC5
+  usecase "Recommencer le niveau" as UC6
+  usecase "Orienter la lampe torche" as UC7
+  usecase "Faire disparaître\nun smiler" as UC8
+}
+
+Joueur -- UC1
+Joueur -- UC3
+Joueur -- UC6
+Joueur -- UC7
+
+UC1 ..> UC2 : <<include>>
+UC4 ..> UC3 : <<extend>>
+UC4 ..> UC5 : <<include>>
+UC8 ..> UC7 : <<extend>>
+@enduml

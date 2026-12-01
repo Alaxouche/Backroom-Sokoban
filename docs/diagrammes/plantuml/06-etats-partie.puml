@@ -1,0 +1,15 @@
+@startuml
+title États d'une partie
+skinparam shadowing false
+
+left to right direction
+state "En cours" as EnCours
+state "Gagnée" as Gagnee
+state "Perdue" as Perdue
+[*] --> EnCours : Partie(fichierNiveau)
+EnCours --> EnCours : jouer() / mettreAJour() / recommencer()
+EnCours --> Gagnee : estResolu()
+EnCours --> Perdue : joueurTouche()
+Perdue --> EnCours : recommencer()
+Gagnee --> [*]
+@enduml

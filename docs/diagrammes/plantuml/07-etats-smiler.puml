@@ -1,0 +1,16 @@
+@startuml
+title États d'un smiler (bonus)
+skinparam shadowing false
+
+left to right direction
+state "Exposé" as Expose
+[*] --> Attente
+Attente --> Poursuite : le joueur entre dans le noir
+Poursuite --> Attente : le joueur sort du noir
+Attente --> Expose : pris dans le faisceau
+Poursuite --> Expose : pris dans le faisceau
+Expose --> Poursuite : sort du faisceau
+Expose --> Disparu : 0,6 s dans le faisceau
+Poursuite --> [*] : touche le joueur
+Disparu --> [*]
+@enduml

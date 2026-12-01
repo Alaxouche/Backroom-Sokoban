@@ -1,0 +1,30 @@
+sequenceDiagram
+  participant J as Joueur
+  participant P as Partie
+  participant N as Niveau
+  participant L as Lampe
+  participant S as Smiler
+
+  J->>P: viserLampe(x, y)
+  P->>N: orienterLampe(x, y)
+  N->>L: orienterVers(x, y, joueurX, joueurY)
+
+  loop toutes les 16 ms
+    P->>P: mettreAJour(dt)
+    P->>N: mettreAJour(dt)
+    opt joueurDansLeNoir()
+      loop chaque smiler vivant
+        N->>S: poursuivre(joueurX, joueurY, dt)
+      end
+    end
+    loop chaque smiler vivant
+      N->>L: couvre(joueurX, joueurY, smilerX, smilerY)
+      alt dans le faisceau
+        N->>S: exposer(dt)
+      else hors du faisceau
+        N->>S: reposer(dt)
+      end
+    end
+    P->>N: joueurTouche()
+    N-->>P: touché
+  end

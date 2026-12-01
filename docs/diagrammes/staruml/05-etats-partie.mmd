@@ -1,0 +1,11 @@
+stateDiagram-v2
+  direction LR
+  state "En cours" as EnCours
+  state "Gagnée" as Gagnee
+  state "Perdue" as Perdue
+  [*] --> EnCours : Partie(fichierNiveau)
+  EnCours --> EnCours : jouer() / mettreAJour() / recommencer()
+  EnCours --> Gagnee : estResolu()
+  EnCours --> Perdue : joueurTouche()
+  Perdue --> EnCours : recommencer()
+  Gagnee --> [*]

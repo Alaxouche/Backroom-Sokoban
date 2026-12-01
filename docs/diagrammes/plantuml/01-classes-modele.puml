@@ -1,0 +1,158 @@
+@startuml
+title MonSokoban : classes du modèle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Partie {
+  -nbCoups : int
+  -nbPoussees : int
+  -gagnee : bool
+  -perdue : bool
+  -fichierNiveau : string
+  +Partie(fichierNiveau : string)
+  +jouer(d : int) : bool
+  +viserLampe(x : float, y : float)
+  +mettreAJour(dt : float)
+  +recommencer()
+  +estGagnee() : bool
+  +estPerdue() : bool
+  +getNbCoups() : int
+}
+
+class Niveau {
+  -numero : int
+  -nom : string
+  -nbL : int
+  -nbC : int
+  -mobiles : ObjetMobile*** [nbL][nbC]
+  -smilers : Smiler** [nbSmilers]
+  -nbSmilers : int
+  +Niveau(fichier : string)
+  +deplacerJoueur(d : int) : int
+  +mettreAJour(dt : float)
+  +orienterLampe(x : float, y : float)
+  +estResolu() : bool
+  +joueurDansLeNoir() : bool
+  +joueurTouche() : bool
+  +getMobile(i : int, j : int) : ObjetMobile*
+  -estLibre(i : int, j : int) : bool
+}
+
+class Map {
+  -nbL : int
+  -nbC : int
+  -cases : Case*** [nbL][nbC]
+  -zones : Zone** [nbZones]
+  -nbZones : int
+  +Map(nbL : int, nbC : int)
+  +getCase(i : int, j : int) : Case*
+  +setCase(i : int, j : int, c : Case*)
+  +estDansMap(i : int, j : int) : bool
+  +estSombre(i : int, j : int) : bool
+  +ajouterZone(z : Zone*)
+  +getNbL() : int
+  +getNbC() : int
+}
+
+abstract class Case {
+  #i : int
+  #j : int
+  #type : char
+  {abstract} +estTraversable() : bool
+  {abstract} +accepteCaisse() : bool
+  +recevoirCaisse() : bool
+  +getType() : char
+}
+class Sol {
+  +estTraversable() : bool
+  +accepteCaisse() : bool
+}
+class Mur {
+  +estTraversable() : bool
+  +accepteCaisse() : bool
+}
+class Cible {
+  +estTraversable() : bool
+  +accepteCaisse() : bool
+}
+class Trou <<bonus>> {
+  -bouche : bool
+  +estTraversable() : bool
+  +accepteCaisse() : bool
+  +recevoirCaisse() : bool
+  +estBouche() : bool
+}
+class Sortie <<décor>> {
+  +estTraversable() : bool
+  +accepteCaisse() : bool
+}
+
+class Zone <<bonus>> {
+  -i : int
+  -j : int
+  -largeur : int
+  -hauteur : int
+  -sombre : bool
+  +Zone(i : int, j : int, largeur : int, hauteur : int, sombre : bool)
+  +contient(i : int, j : int) : bool
+  +estSombre() : bool
+}
+
+abstract class ObjetMobile {
+  #i : int
+  #j : int
+  #type : char
+  +getI() : int
+  +getJ() : int
+  +getType() : char
+  +setPosition(i : int, j : int)
+  +deplacer(d : int)
+}
+class Personnage {
+  -direction : int
+  +Personnage(i : int, j : int)
+  +getDirection() : int
+  +setDirection(d : int)
+}
+class Lampe <<bonus>> {
+  -angle : float
+  -demiOuverture : float
+  -portee : float
+  +orienterVers(x : float, y : float, depuisX : float, depuisY : float)
+  +couvre(depuisX : float, depuisY : float, x : float, y : float) : bool
+}
+class Caisse {
+  +Caisse(i : int, j : int)
+}
+class Smiler <<bonus>> {
+  -x : float
+  -y : float
+  -vitesse : float
+  -exposition : float
+  -vivant : bool
+  +Smiler(i : int, j : int)
+  +poursuivre(x : float, y : float, dt : float)
+  +exposer(dt : float)
+  +reposer(dt : float)
+  +estVivant() : bool
+}
+
+Partie "1" *-- "1" Niveau : niveau
+Niveau "1" *-- "1" Map : map
+Niveau "1" *-- "0..*" ObjetMobile : mobiles
+Niveau "1" --> "1" Personnage : joueur
+Niveau "1" *-- "0..*" Smiler : smilers
+Personnage "1" *-- "1" Lampe : lampe
+Map "1" *-- "nbL x nbC" Case : cases
+Map "1" *-- "0..*" Zone : zones
+
+Case <|-- Sol
+Case <|-- Mur
+Case <|-- Cible
+Case <|-- Trou
+Case <|-- Sortie
+ObjetMobile <|-- Personnage
+ObjetMobile <|-- Caisse
+ObjetMobile <|-- Smiler
+@enduml

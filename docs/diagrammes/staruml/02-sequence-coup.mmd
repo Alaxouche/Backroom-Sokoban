@@ -1,0 +1,40 @@
+sequenceDiagram
+  participant J as Joueur
+  participant P as Partie
+  participant N as Niveau
+  participant M as Map
+
+  J->>P: jouer(d)
+  P->>N: deplacerJoueur(d)
+  N->>M: estDansMap(i2, j2)
+  alt une caisse est en (i2, j2)
+    N->>M: getCase(i3, j3).accepteCaisse()
+    alt refusé ou case occupée
+      N-->>P: 0
+    else accepté
+      N->>M: getCase(i3, j3).recevoirCaisse()
+      alt trou ouvert (bonus)
+        N->>N: supprimer la caisse
+      else sinon
+        N->>N: caisse.deplacer(d)
+      end
+      N->>N: joueur.deplacer(d)
+      N-->>P: 2
+    end
+  else pas de caisse
+    N->>M: getCase(i2, j2).estTraversable()
+    alt non traversable
+      N-->>P: 0
+    else traversable
+      N->>N: joueur.deplacer(d)
+      N-->>P: 1
+    end
+  end
+  alt résultat 0
+    P-->>J: false
+  else résultat 1 ou 2
+    P->>P: nbCoups++
+    P->>N: estResolu()
+    N-->>P: résolu
+    P-->>J: true
+  end

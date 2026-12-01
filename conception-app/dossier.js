@@ -37,7 +37,7 @@ window.DOSSIER_DEFAUT = [
   { n: 6, section: 1, statut: "decide",
     question: "Quel langage et quelle bibliothèque graphique utilisez-vous (imposés ou choisis), et pourquoi ?",
     reponse: "Imposés par le sujet : UML pour la modélisation, C++ pour le code, API Qt pour l'interface graphique.\nNos choix dans ce cadre : Qt Widgets (QMainWindow, QStackedWidget pour les écrans, dessin du plateau dans paintEvent avec QPainter), Qt Multimedia pour les sons et la musique. Le modèle reste en C++ standard (aucune classe Qt) pour être indépendant de l'interface, comme le demande le sujet.",
-    liens: ["architecture"] },
+    liens: [] },
 
   // 2. Cahier des charges
   { n: 7, section: 2, statut: "propose",
@@ -93,7 +93,7 @@ window.DOSSIER_DEFAUT = [
   { n: 21, section: 3, statut: "decide",
     question: "Quels diagrammes UML ajoutez-vous au diagramme de classes : cas d'utilisation, séquence d'un coup, états d'une partie ?",
     reponse: "Le manuel développeur demandé par le sujet impose : cas d'utilisation, diagrammes de classes, diagrammes de séquences, et les autres diagrammes utiles.\nNous fournissons : cas d'utilisation ; 2 diagrammes de classes (modèle, architecture Qt) ; 3 diagrammes de séquence (jouer un coup, boucle temps réel avec lampe et smilers, charger un niveau) ; états d'une partie ; états d'un smiler ; navigation entre écrans. Plus le Gantt pour le rapport et les maquettes numériques des écrans. Chaque diagramme est accompagné d'une justification et de commentaires (exigence du sujet).",
-    liens: ["modele", "architecture", "cas-utilisation", "sequence-coup", "sequence-temps-reel", "sequence-chargement", "etats-partie", "etats-smiler", "navigation", "planning"] },
+    liens: ["modele", "cas-utilisation", "sequence-coup", "sequence-temps-reel", "sequence-chargement", "etats-partie", "etats-smiler", "planning"] },
 
   // 4. Classes
   { n: 22, section: 4, statut: "propose",
@@ -119,7 +119,7 @@ window.DOSSIER_DEFAUT = [
   { n: 27, section: 4, statut: "propose",
     question: "Quelles multiplicités mettez-vous entre vos classes, et s'agit-il de compositions, d'agrégations ou de simples associations ?",
     reponse: "Compositions (la partie possède, détruite avec le tout) : Partie compose 1 Niveau et 1 Historique ; Niveau compose 1 Map, 1 Personnage, 1..* Caisse, 0..* Smiler ; Personnage compose 1 Lampe ; Map compose nbL x nbC Case et 0..* Zone ; TableauScores compose 0..* Score.\nAssociations simples : Map -> 0..* Trou (accès direct à des cases qu'elle possède déjà) ; FenetrePrincipale -> 1 ModeDeJeu (mode courant).\nPas d'agrégation : aucun objet n'est partagé entre plusieurs propriétaires.",
-    liens: ["modele", "architecture"] },
+    liens: ["modele"] },
   { n: 28, section: 4, statut: "propose",
     question: "Quels attributs sont privés, et quelles méthodes doivent réellement être publiques ?",
     reponse: "Tous les attributs sont privés, sauf la position d'ObjetMobile (protégée, utilisée par les classes filles) et les structures simples (Position, EtatNiveau, Score).\nPubliques : seulement ce que l'interface appelle (jouer, annuler, recommencer, getters de lecture pour le dessin). Les méthodes internes de Niveau (caisseEn, estOccupe, prochaineCaseVers, estVisible) sont privées.",
@@ -135,13 +135,13 @@ window.DOSSIER_DEFAUT = [
   { n: 31, section: 4, statut: "decide",
     question: "Votre modèle est-il indépendant de l'affichage, de sorte qu'on puisse changer d'interface sans toucher aux règles ?",
     reponse: "Oui, c'est demandé par le sujet. Aucune classe du modèle n'utilise Qt (std::string, std::vector, pas de QString). L'interface lit le modèle (getType, getPosition...) et appelle ses méthodes publiques. On pourrait remplacer Qt par une interface console sans changer une ligne du modèle. La position de la souris est convertie en coordonnées de cases par VueJeu avant d'arriver au modèle, qui ne connaît jamais les pixels.",
-    liens: ["modele", "architecture"] },
+    liens: ["modele"] },
 
   // 5. Architecture
   { n: 32, section: 5, statut: "propose",
     question: "Adoptez-vous une séparation modèle, vue, contrôleur (MVC) ? Quelle classe joue chaque rôle ?",
     reponse: "Oui.\nModèle (C++ pur) : Partie, Historique, Niveau, Map, Case et ses filles, ObjetMobile et ses filles, ChargeurNiveau, ModeDeJeu, Progression, TableauScores, Parametres.\nVue (Qt) : les écrans (QWidget) et VueJeu, qui dessine le plateau avec QPainter.\nContrôleur : les gestionnaires d'événements Qt (EcranJeu::keyPressEvent, keyReleaseEvent, mouseMoveEvent, onTic du minuteur, slots onAnnuler, onRecommencer...) et FenetrePrincipale pour passer d'un écran à l'autre.",
-    liens: ["architecture"] },
+    liens: [] },
   { n: 33, section: 5, statut: "propose",
     question: "Comment la vue est-elle prévenue d'un changement du modèle (rafraîchissement complet, mécanisme d'observateur) ?",
     reponse: "Rafraîchissement complet, en temps réel : un QTimer appelle EcranJeu::onTic() toutes les 16 ms (environ 60 images par seconde). onTic() appelle Partie::mettreAJour(dt) (animation, smilers, lampe), puis update(), qui redessine tout le plateau dans paintEvent.\nPas d'observateur : c'est l'interface qui fait avancer le temps, elle sait donc toujours quand redessiner. Le modèle reste sans dépendance (pas de signaux Qt dans le modèle).",
@@ -169,7 +169,7 @@ window.DOSSIER_DEFAUT = [
   { n: 39, section: 6, statut: "propose",
     question: "Quels écrans prévoyez-vous (menu, choix du niveau, jeu, victoire, options) et comment passe-t-on de l'un à l'autre ?",
     reponse: "D'après nos maquettes papier (05/11) : menu principal (Jouer, Code niveau, Scores, Paramètres, Aide, Crédits, Quitter), choix du mode, choix du niveau (vignettes + Précédent), jeu, pause (Reprendre, Quitter), fin de niveau (victoire : score + code ; ou Game Over), scores, paramètres, aide.\nChaque écran est un widget d'une QStackedWidget ; les transitions sont décrites dans le diagramme \"Navigation entre écrans\".\nVersion numérisée de tous les écrans : onglet Écrans de l'atelier (11 écrans, avec les noms des contrôles Qt).",
-    liens: ["navigation"] },
+    liens: [] },
   { n: 40, section: 6, statut: "propose",
     question: "Quelles touches servent à se déplacer, annuler, recommencer et quitter ? Sont-elles rappelées à l'écran ?",
     reponse: "Flèches (comme dans le sujet) ou ZQSD : se déplacer ; maintenir la touche pour avancer en continu. Souris : orienter la lampe torche (bonus). U ou Ctrl+Z : annuler. R : recommencer. Échap : pause, ou retour à l'écran précédent.\nOui : rappel permanent en bas de l'écran de jeu, et boutons cliquables Annuler, Recommencer, Pause (comme dans les exemples du sujet)." },

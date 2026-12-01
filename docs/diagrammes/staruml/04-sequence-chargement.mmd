@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant J as Joueur
+  participant P as Partie
+  participant N as Niveau
+  participant M as Map
+
+  J->>P: Partie(fichierNiveau)
+  P->>N: Niveau(fichierNiveau)
+  N->>N: lire le fichier
+  alt fichier absent ou invalide
+    N-->>P: erreur
+    P-->>J: niveau non chargé
+  else fichier valide
+    N->>M: Map(nbL, nbC)
+    loop chaque caractère de la grille
+      N->>M: setCase(i, j, c)
+    end
+    N-->>P: niveau prêt
+    P-->>J: partie prête
+  end

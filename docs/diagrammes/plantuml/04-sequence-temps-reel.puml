@@ -1,0 +1,34 @@
+@startuml
+title Séquence : boucle temps réel
+skinparam shadowing false
+
+actor Joueur as J
+  participant Partie as P
+  participant Niveau as N
+  participant Lampe as L
+  participant Smiler as S
+
+  J->P : viserLampe(x, y)
+  P->N : orienterLampe(x, y)
+  N->L : orienterVers(x, y, joueurX, joueurY)
+
+  loop toutes les 16 ms
+    P->P : mettreAJour(dt)
+    P->N : mettreAJour(dt)
+    opt joueurDansLeNoir()
+      loop chaque smiler vivant
+        N->S : poursuivre(joueurX, joueurY, dt)
+      end
+    end
+    loop chaque smiler vivant
+      N->L : couvre(joueurX, joueurY, smilerX, smilerY)
+      alt dans le faisceau
+        N->S : exposer(dt)
+      else hors du faisceau
+        N->S : reposer(dt)
+      end
+    end
+    P->N : joueurTouche()
+    N-->P : touché
+  end
+@enduml
